@@ -2,7 +2,7 @@
 
 > **PICKSAW** is the creative identity of **Amirehsan Ashoori** (Persian: **امیراحسان عاشوری**) — a multidisciplinary creator who brings together technology, design, art, music and storytelling. Rather than focusing on a single medium, Amirehsan builds across whatever helps an idea come to life: websites, 3D worlds, cinematic edits, music and AI-generated concepts. He treats creativity as one connected ecosystem where code, visuals, sound and atmosphere work together.
 
-The flagship website (picksaw.ir) is an immersive WebGL experience — a walkable 3D city with switchable atmospheres (a night thunderstorm, sunrise and sunset in clear and cloudy weather), an animated 3D "P" logo and a holographic ghost card — showcasing premium cinematic website templates (Verda, Lumina, Clarity, Pulse, Aurora, Lumen), a content feed and the Stormblade game.
+The flagship website (picksaw.ir) is an editorial digital-art identity — iridescent chrome, electric cyan and hand-drawn lightning-graffiti artwork around the original 3D master logo (RING / STAR / CHEVRON), presenting premium website templates (Verda, Lumina, Clarity, Pulse, Aurora, Lumen), the featured Stormblade game, and a curated archive of images, video, music and 3D studies.
 
 ## Identity
 

@@ -4,7 +4,7 @@ import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import MagneticButton from "../components/ui/MagneticButton";
 
 /**
- * NotFoundPage — the custom 404, in the site's own storm language:
+ * NotFoundPage — the custom 404, in the site's own electric language:
  * darkness, rain lines, the electric "P" stroke, one bolt-lit card with
  * the code, a message and the way back. No 3D, no downloads — it has to
  * be as light as a missed turn.
@@ -45,7 +45,7 @@ export default function NotFoundPage({ lang }: { lang: Lang }) {
         ))}
       </div>
 
-      {/* storm glow */}
+      {/* electric glow */}
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-electric/8 blur-[130px]"

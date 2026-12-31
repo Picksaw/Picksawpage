@@ -281,7 +281,7 @@ export default function AdminPanel({ onAddPost, onClose }: AdminPanelProps) {
                 id="post-tags"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="music, ambient, storm"
+                placeholder="music, ambient, electronic"
                 className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400/40 focus:ring-2 focus:ring-cyan-400/20"
               />
             </div>

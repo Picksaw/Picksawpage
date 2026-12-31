@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Lenis from "lenis";
-import StormBackground from "./components/StormBackground";
 import Header from "./components/Header";
 import HomePage from "./pages/HomePage";
 import FeedPage from "./pages/FeedPage";
@@ -13,11 +12,8 @@ import LoginModal from "./components/LoginModal";
 import FloatingDock from "./components/FloatingDock";
 import CursorFX from "./components/CursorFX";
 import Loader from "./components/Loader";
-import DevPanel from "./components/DevPanel";
 import { SoundProvider } from "./audio/SoundProvider";
 import { setLenis, getLenis } from "./lib/lenis";
-import { getStorm, setDevMode, setStormOverride, subscribeStorm } from "./lib/stormStore";
-import { useThemeId } from "./lib/themeStore";
 import { useAdmin } from "./hooks/useAdmin";
 import { useLanguage } from "./hooks/useLanguage";
 import {
@@ -30,7 +26,6 @@ import {
 import { type Post } from "./types";
 import { SITE_TEXTS } from "./config/siteTexts";
 import { GAME_LINK } from "./config/siteLinks";
-import { AnimatePresence, motion } from "motion/react";
 import Seo from "./components/Seo";
 import { AboutStaticText } from "./components/AboutSection";
 
@@ -38,9 +33,7 @@ import { AboutStaticText } from "./components/AboutSection";
 // re-exported here for existing importers.
 export { GAME_LINK };
 
-/** Reset scroll to the top whenever the route changes — without this,
- *  leaving a deeply scrolled journey (e.g. /about frame 5) for Home
- *  drops the visitor halfway down the new walk. */
+/** Reset scroll to the top whenever the route changes. */
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -54,15 +47,12 @@ function ScrollToTop() {
 export default function App() {
   const { lang, toggle } = useLanguage();
   const { isAdmin, login, logout } = useAdmin();
-  const themeId = useThemeId();
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [showAdmin, setShowAdmin] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [introDone, setIntroDone] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const [devMode, setDevModeState] = useState(false);
 
   // ── smooth scroll spine ────────────────────────────────────
   useEffect(() => {
@@ -105,50 +95,7 @@ export default function App() {
     };
   }, []);
 
-  // ── hidden details ─────────────────────────────────────────
-  // "storm" easter egg — heavier weather for 20s
-  useEffect(() => {
-    let buffer = "";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.length !== 1) return;
-      buffer = (buffer + e.key.toLowerCase()).slice(-8);
-      if (buffer.endsWith("storm")) {
-        setStormOverride(1, 20000);
-        setToast(lang === "fa" ? "حالت طوفان فعال شد ⚡" : "Storm mode engaged ⚡");
-        window.setTimeout(() => setToast(null), 3200);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lang]);
-
-  // logo shimmer after inactivity
-  useEffect(() => {
-    let idleTimer = 0;
-    const reset = () => {
-      window.clearTimeout(idleTimer);
-      document.body.classList.remove("idle-shimmer");
-      idleTimer = window.setTimeout(() => {
-        document.body.classList.add("idle-shimmer");
-        window.setTimeout(() => document.body.classList.remove("idle-shimmer"), 2600);
-      }, 45000);
-    };
-    reset();
-    window.addEventListener("pointermove", reset, { passive: true });
-    window.addEventListener("keydown", reset);
-    return () => {
-      window.clearTimeout(idleTimer);
-      window.removeEventListener("pointermove", reset);
-      window.removeEventListener("keydown", reset);
-      document.body.classList.remove("idle-shimmer");
-    };
-  }, []);
-
-  // dev mode visibility
-  useEffect(() => subscribeStorm(() => setDevModeState(getStorm().devMode)), []);
-  useEffect(() => () => setDevMode(false), []);
-
-  // ── post/auth handlers (unchanged behavior) ────────────────
+  // ── post/auth handlers ─────────────────────────────────────
   const handleAddPost = useCallback(
     async (input: NewPostInput): Promise<void> => {
       try {
@@ -200,15 +147,8 @@ export default function App() {
     <SoundProvider>
       <ScrollToTop />
       <Seo lang={lang} />
-      <div className="relative min-h-screen overflow-x-hidden bg-storm-950 text-slate-100 antialiased">
-        {/* the storm never stops (except behind the opaque intro loader) */}
-        <StormBackground covered={!introDone} />
-
-        {/* daylight legibility scrim — opacity is driven by data-theme
-            (fully transparent during the storm night) */}
-        <div aria-hidden className="theme-scrim pointer-events-none fixed inset-0 z-[1]" />
-
-        {/* film grain */}
+      <div className="relative min-h-screen overflow-x-hidden bg-ink-950 text-slate-100 antialiased">
+        {/* film grain — print texture, not weather */}
         <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[80] opacity-[0.05]" />
         <CursorFX />
 
@@ -236,7 +176,7 @@ export default function App() {
           <main>
             <Routes>
               <Route path="/" element={<HomePage lang={lang} introDone={introDone} />} />
-              <Route path="/about" element={<AboutPage lang={lang} introDone={introDone} />} />
+              <Route path="/about" element={<AboutPage lang={lang} />} />
               <Route
                 path="/feed"
                 element={
@@ -255,7 +195,7 @@ export default function App() {
           </main>
 
           {/* Crawlable + screen-reader About bio (the visible version
-              rides the 3D journey's About station) */}
+              is the About page) */}
           <AboutStaticText />
 
           {/* Footer */}
@@ -272,9 +212,7 @@ export default function App() {
                 <p className="text-center text-xs text-slate-600">
                   {t.footerCredit.replace("{year}", String(new Date().getFullYear()))}
                 </p>
-                <p className="text-xs text-slate-700">
-                  {themeId === "storm" ? t.footerTagline : t.footerTaglineDay}
-                </p>
+                <p className="text-xs text-slate-700">{t.footerTagline}</p>
               </div>
             </div>
           </footer>
@@ -282,23 +220,6 @@ export default function App() {
 
         {/* the signal hub — contact + sound */}
         <FloatingDock lang={lang} />
-
-        {/* hidden dev mode */}
-        {devMode && <DevPanel />}
-
-        {/* easter egg toast */}
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.95 }}
-              className="glass-strong bolt-lit fixed bottom-24 left-1/2 z-[85] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium text-electric"
-            >
-              {toast}
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Login modal */}
         {showLogin && <LoginModal onLogin={handleLogin} onClose={() => setShowLogin(false)} />}
@@ -312,9 +233,7 @@ export default function App() {
         {selectedPost && <PostModal post={selectedPost} onClose={handleCloseModal} />}
 
         {/* premium intro — last so it sits above everything */}
-        {!introDone && (
-          <Loader onDone={() => setIntroDone(true)} lang={lang} />
-        )}
+        {!introDone && <Loader onDone={() => setIntroDone(true)} lang={lang} />}
       </div>
     </SoundProvider>
   );

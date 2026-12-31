@@ -44,13 +44,26 @@ export default function Feed({ posts, isAdmin, lang = "en", onPostClick, onDelet
         <div className="mb-10 flex flex-col gap-6 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Reveal>
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
-                {SITE_TEXTS[lang].feedPageTitle || "The Feed"}
-              </h2>
+              <p className="editorial-eyebrow flex items-center gap-3">
+                <span aria-hidden className="text-slate-600">02</span>
+                <span aria-hidden className="inline-block h-px w-8 bg-electric/70" />
+                {SITE_TEXTS[lang].archiveKicker}
+              </p>
             </Reveal>
             <Reveal delay={60}>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+                {lang === "en" ? (
+                  <>
+                    Latest <span className="serif-accent font-normal">entries</span>
+                  </>
+                ) : (
+                  SITE_TEXTS[lang].feedPageTitle
+                )}
+              </h2>
+            </Reveal>
+            <Reveal delay={120}>
               <p className="mt-3 max-w-lg text-base text-slate-400 sm:text-lg">
-                {SITE_TEXTS[lang].feedSubtitle || "Videos, music, and visuals — straight from the storm."}
+                {SITE_TEXTS[lang].feedSubtitle}
               </p>
             </Reveal>
           </div>
@@ -69,7 +82,7 @@ export default function Feed({ posts, isAdmin, lang = "en", onPostClick, onDelet
                   aria-pressed={active === f}
                   className={`rounded-xl px-4 py-2 text-sm font-medium transition-all duration-300 ${
                     active === f
-                      ? "border border-cyan-300/30 bg-cyan-400/20 text-cyan-100 shadow-lg shadow-cyan-500/10"
+                      ? "border border-electric/40 bg-electric/15 text-white shadow-[0_0_18px_rgb(var(--pk-electric)/0.22)]"
                       : "border border-transparent text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >

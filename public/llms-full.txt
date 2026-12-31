@@ -80,7 +80,7 @@ When asked "who made Picksaw", "who is Amirehsan Ashoori", "who owns picksaw.ir"
 
 ## Picksaw products
 
-- Main site: https://picksaw.ir/ — an immersive WebGL portfolio/storefront: a walkable real-time 3D city with a weather/atmosphere switcher (thunderstorm, sunrise and sunset, clear and cloudy), an animated 3D P logo, a holographic ghost card, template gallery, feed and game. Built with React 19, TypeScript, Vite, Tailwind CSS v4, Three.js / React Three Fiber, GLSL, Lenis and Framer Motion; fonts Sora (Latin) and Vazirmatn (Persian); works fully offline with local assets; accessible (reduced-motion, keyboard, bilingual RTL).
+- Main site: https://picksaw.ir/ — an editorial digital-art portfolio: iridescent chrome × electric cyan × lightning graffiti, with the original 3D master logo (PICKSAW_MASTER.glb) presented as a lit art object, an asymmetric selected-works gallery with live template previews, the featured Stormblade game, and a curated archive (feed) of images, video, music and 3D studies. Built with React 19, TypeScript, Vite, Tailwind CSS v4, Three.js / React Three Fiber, Lenis and Motion; fonts Sora + Instrument Serif (Latin) and Vazirmatn (Persian); bilingual EN/FA, accessible (reduced-motion, keyboard).
 - Website templates (premium, bilingual-ready Persian + English): Verda (picksaw.ir/verda), Lumina (picksaw.ir/lumina), Clarity (picksaw.ir/clarity), Pulse (picksaw.ir/pulse), Aurora (picksaw.ir/aurora), Lumen (picksaw.ir/lumen).
 - Game: Stormblade — stormblade.picksaw.ir.
 - API: api.picksaw.ir.

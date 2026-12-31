@@ -2,8 +2,8 @@ import Reveal from "./Reveal";
 import { type Lang } from "../config/siteTexts";
 
 /**
- * AboutSection — the crawlable, human-readable "About Me" station on the
- * journey. Carries schema.org Person microdata (itemScope) and a
+ * AboutSection — the crawlable, human-readable "About Me" section.
+ * Carries schema.org Person microdata (itemScope) and a
  * rel="me" link to the verified Instagram profile, mirroring the
  * JSON-LD graph so Google and AI crawlers get the bio as real DOM text,
  * not just structured data.
@@ -338,11 +338,10 @@ export default function AboutSection({ lang }: { lang: Lang }) {
 
 /**
  * AboutStaticText — the same About content as plain, always-in-the-DOM,
- * visually-hidden markup mounted OUTSIDE the 3D journey. The in-world
- * HtmlSection is at opacity 0 until the camera reaches it, so this
- * guarantees crawlers and screen readers can always read the founder
- * bio, disciplines and skills (the visible About station renders this
- * exact content — no cloaking).
+ * visually-hidden markup mounted at the root of the app, so crawlers
+ * and screen readers can always read the founder bio, disciplines and
+ * skills (the visible About page renders this exact content — no
+ * cloaking).
  */
 export function AboutStaticText() {
   return (

@@ -2,14 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import { useSound } from "../audio/SoundProvider";
-import { onLightning } from "../lib/stormEvents";
 import { cn } from "../utils/cn";
 
 /**
  * FloatingDock — the signal hub.
- * A collapsed glass "storm orb" (it flashes with real lightning strikes).
- * Tap or hover it and the channels spring out in a staggered arc:
- * Instagram · WhatsApp · Phone · Storm ambience · Lofi radio.
+ * A collapsed glass orb with the brand bolt. Tap or hover it and the
+ * channels spring out in a staggered arc:
+ * Instagram · WhatsApp · Phone · Lofi radio.
  *
  * Links:
  *   Instagram → https://www.instagram.com/picksawm/
@@ -32,31 +31,15 @@ interface DockAction {
 
 export default function FloatingDock({ lang }: { lang: Lang }) {
   const t = SITE_TEXTS[lang];
-  const { stormOn, lofiOn, stormVol, lofiVol, toggleStorm, toggleLofi, setStormVol, setLofiVol, blip } =
-    useSound();
+  const { lofiOn, lofiVol, toggleLofi, setLofiVol, blip } = useSound();
   const [open, setOpen] = useState(false);
-  const [flash, setFlash] = useState(0);
   const [hint, setHint] = useState(false);
   const hoverTimer = useRef<number | null>(null);
   const leaveTimer = useRef<number | null>(null);
   const hovered = useRef(false);
 
-  // orb flashes on real lightning
-  useEffect(() => {
-    let fadeId = 0;
-    const off = onLightning((i) => {
-      setFlash(i);
-      window.clearTimeout(fadeId);
-      fadeId = window.setTimeout(() => setFlash(0), 320);
-    });
-    return () => {
-      off();
-      window.clearTimeout(fadeId);
-    };
-  }, []);
-
   // one-time attention hint — the dock opens itself so the sound
-  // channels are discovered (per session, only if never used)
+  // channel is discovered (per session, only if never used)
   useEffect(() => {
     let seen = false;
     try {
@@ -136,22 +119,6 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
       ),
     },
     {
-      id: "storm",
-      label: t.stormSoundLabel,
-      onClick: () => {
-        toggleStorm();
-        blip("toggle");
-      },
-      active: stormOn,
-      ringClass: "hover:shadow-[0_0_28px_-4px_rgb(var(--accent-soft)/0.5)] hover:border-electric/50",
-      icon: (p) => (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...p}>
-          <path d="M17.5 8a4.5 4.5 0 0 0-8.7-1.6A3.8 3.8 0 0 0 6 14h11a3 3 0 0 0 .5-6Z" strokeLinejoin="round" />
-          <path d="M13 15.5 10 20h2.6l-.8 3 3.7-4.8h-2.4l.9-2.7Z" fill="currentColor" stroke="none" />
-        </svg>
-      ),
-    },
-    {
       id: "lofi",
       label: t.lofiSoundLabel,
       onClick: () => {
@@ -192,14 +159,14 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
               }}
               className="flex items-center gap-3"
             >
-              {/* tooltip + live volume slider for sound channels */}
+              {/* tooltip + live volume slider for the sound channel */}
               <motion.span
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 8 }}
                 transition={{ delay: 0.12 + (actions.length - 1 - i) * 0.045 }}
                 className={cn(
-                  "glass-strong bolt-lit flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200 shadow-lg",
+                  "glass-strong flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200 shadow-lg",
                   action.active === false && "opacity-70"
                 )}
               >
@@ -208,18 +175,6 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
                   <span className={cn("text-[10px] font-bold", action.active ? "text-electric" : "text-slate-500")}>
                     {action.active ? "ON" : "OFF"}
                   </span>
-                )}
-                {action.id === "storm" && action.active && (
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={Math.round(stormVol * 100)}
-                    onChange={(e) => setStormVol(Number(e.target.value) / 100)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className="dock-slider w-20 sm:w-24"
-                    aria-label={`${action.label} volume`}
-                  />
                 )}
                 {action.id === "lofi" && action.active && (
                   <input
@@ -246,7 +201,7 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
                 onMouseEnter={() => blip("hover")}
                 onFocus={openNow}
                 className={cn(
-                  "glass bolt-lit flex h-12 w-12 items-center justify-center rounded-full text-slate-200 transition-colors duration-300",
+                  "glass relative flex h-12 w-12 items-center justify-center rounded-full text-slate-200 transition-colors duration-300",
                   action.active
                     ? "border-electric/50 bg-electric/10 text-electric"
                     : "hover:text-white",
@@ -255,9 +210,9 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
                 )}
               >
                 <action.icon className="h-5 w-5" />
-                {/* equalizer when a sound channel is on */}
+                {/* equalizer when the sound channel is on */}
                 {action.active && (
-                  <span className="absolute -bottom-0.5 -end-0.5 flex h-3.5 w-3.5 items-end justify-center gap-[1.5px] rounded-full bg-storm-950 px-[2px] pb-[2px]">
+                  <span className="absolute -bottom-0.5 -end-0.5 flex h-3.5 w-3.5 items-end justify-center gap-[1.5px] rounded-full bg-ink-950 px-[2px] pb-[2px]">
                     {[0, 1, 2].map((b) => (
                       <span
                         key={b}
@@ -272,7 +227,7 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
           ))}
       </AnimatePresence>
 
-      {/* the storm orb */}
+      {/* the signal orb */}
       <motion.button
         type="button"
         aria-label={t.contactHub}
@@ -284,12 +239,7 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
         onMouseEnter={() => window.clearTimeout(hoverTimer.current ?? undefined)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}
-        className="glass-strong bolt-lit relative flex h-14 w-14 items-center justify-center rounded-full"
-        style={{
-          boxShadow: flash
-            ? `0 0 ${18 + flash * 42}px rgb(var(--accent-soft) / ${0.25 + flash * 0.6}), inset 0 0 ${10 + flash * 20}px rgb(var(--accent-soft) / ${flash * 0.35})`
-            : undefined,
-        }}
+        className="glass-strong relative flex h-14 w-14 items-center justify-center rounded-full"
       >
         {/* idle pulse ring */}
         <motion.span
@@ -307,16 +257,11 @@ export default function FloatingDock({ lang }: { lang: Lang }) {
             transition={{ duration: 1.1, repeat: 2 }}
           />
         )}
-        {/* bolt glyph — brightens with real strikes */}
+        {/* brand bolt glyph */}
         <svg
           viewBox="0 0 24 24"
-          className="h-6 w-6 text-electric transition-all duration-200"
-          style={{
-            filter: flash
-              ? `drop-shadow(0 0 ${6 + flash * 14}px rgb(var(--accent-soft) / ${0.4 + flash * 0.6}))`
-              : "drop-shadow(0 0 4px rgb(var(--accent) / 0.4))",
-            transform: flash ? "scale(1.15)" : "scale(1)",
-          }}
+          className="h-6 w-6 text-electric"
+          style={{ filter: "drop-shadow(0 0 4px rgb(var(--accent) / 0.4))" }}
           fill="currentColor"
           aria-hidden
         >

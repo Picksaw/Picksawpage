@@ -1,25 +1,27 @@
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
-import { onLightning } from "../lib/stormEvents";
 import { hasWebGL } from "../lib/webgl";
-import { getStorm, setDevMode } from "../lib/stormStore";
-import { registerPerfGl } from "../lib/perfProbe";
 import PicksawLogoRig from "./logo/PicksawLogoRig";
 
 /**
- * Logo3D — the Picksaw master logo as a floating metallic object.
+ * Logo3D — the Picksaw master logo as a physical art object.
  *
  * Shell around <PicksawLogoRig> (src/components/logo/): this file owns
- * the DOM contract — sizing, the SVG loading/no-WebGL fallback, the
- * 5-click developer-mode easter egg, offscreen pause — while the rig
+ * the DOM contract — sizing, the SVG loading/no-WebGL fallback,
+ * offscreen pause, and the interaction flare signal — while the rig
  * renders the original GLB (public/PICKSAW_MASTER.glb) with its
- * independent-part assembly choreography. The master's geometry and
- * materials are never altered (see GLB_ASSET.md).
+ * independent-part assembly choreography under fixed iridescent-chrome
+ * studio lighting. The master's geometry and materials are never
+ * altered (see GLB_ASSET.md).
  *
  * Loading: on capable browsers the canvas mounts at idle (requestIdle
  * with a 1.5s fallback) so the 66 MB master never competes with first
  * paint; the flat glyph carries the mark until the rig is ready, and
  * forever if the load fails.
+ *
+ * Perf tiers: small instances (header) use the static SVG glyph on
+ * coarse pointers; pass `forceCanvas` for hero-scale moments where
+ * the real master must render even on touch devices.
  *
  * size prop scales the container; the canvas renders on demand when
  * offscreen and stops entirely for reduced-motion users (single frame).
@@ -38,7 +40,7 @@ class LogoModelBoundary extends Component<{ children: ReactNode }, { failed: boo
 }
 
 /** Fallback P glyph when WebGL is unavailable — the brand never breaks.
- *  Stroke uses the accent CSS var so it retints with the atmosphere. */
+ *  Electric-cyan stroke (fixed identity accent). */
 function LogoFallback({ size }: { size: number }) {
   return (
     <svg
@@ -66,10 +68,16 @@ interface Logo3DProps {
   className?: string;
   /** Fill the parent container instead of using a fixed size. */
   fill?: boolean;
+  /** Render the real GLB canvas even on coarse pointers (hero scale). */
+  forceCanvas?: boolean;
 }
 
-export default function Logo3D({ size = 64, className, fill = false }: Logo3DProps) {
-  const boltRef = useRef(0);
+export default function Logo3D({ size = 64, className, fill = false, forceCanvas = false }: Logo3DProps) {
+  // interaction flare — raised on hover/tap, decayed by the rig
+  const flareRef = useRef(0);
+  const raiseFlare = useCallback(() => {
+    flareRef.current = Math.min(1.4, flareRef.current + 1);
+  }, []);
   // flips once the master GLB is in (env lit + ready to draw); until
   // then the SVG glyph underneath carries the brand mark
   const [logoReady, setLogoReady] = useState(false);
@@ -82,8 +90,6 @@ export default function Logo3D({ size = 64, className, fill = false }: Logo3DPro
   // Idle-deferred mount: the 66 MB master streams in after first paint
   // (reduced-motion mounts immediately — one demand frame, no anim).
   const [mounted, setMounted] = useState(reduced);
-
-  useEffect(() => onLightning((i) => (boltRef.current = Math.min(1.4, i + 0.4))), []);
 
   useEffect(() => {
     if (mounted) return;
@@ -112,30 +118,18 @@ export default function Logo3D({ size = 64, className, fill = false }: Logo3DPro
     return () => io.disconnect();
   }, []);
 
-  // dev mode — 5 clicks within 2s
-  const clicks = useRef<number[]>([]);
-  const handleClick = () => {
-    const now = performance.now();
-    clicks.current = [...clicks.current.filter((t) => now - t < 2000), now];
-    if (clicks.current.length >= 5) {
-      clicks.current = [];
-      setDevMode(!getStorm().devMode);
-    }
-  };
-
-  // Perf: on phones the header logo is a 3rd WebGL context running an
-  // 8-light scene at 60 fps for a 34-42px mark — invisible benefit.
-  // Mobile gets the static electric SVG (same look, zero contexts).
+  // Perf: on phones a small header logo doesn't need a 3rd WebGL
+  // context at 60 fps — it gets the static electric glyph instead.
+  // Hero-scale instances pass forceCanvas and always get the master.
   const coarse =
     typeof window !== "undefined" &&
     window.matchMedia("(pointer: coarse)").matches;
 
-  if (!hasWebGL() || coarse) {
+  if (!hasWebGL() || (coarse && !forceCanvas)) {
     return (
       <div
         className={`flex items-center justify-center ${className ?? ""}`}
         style={fill ? { width: "100%", height: "100%" } : { width: size, height: size }}
-        onClick={handleClick}
         role="img"
         aria-label="Picksaw logo"
       >
@@ -149,7 +143,8 @@ export default function Logo3D({ size = 64, className, fill = false }: Logo3DPro
       ref={wrapRef}
       className={`relative ${className ?? ""}`}
       style={fill ? { width: "100%", height: "100%" } : { width: size, height: size }}
-      onClick={handleClick}
+      onPointerEnter={raiseFlare}
+      onClick={raiseFlare}
       role="img"
       aria-label="Picksaw logo"
     >
@@ -162,19 +157,18 @@ export default function Logo3D({ size = 64, className, fill = false }: Logo3DPro
       )}
       {mounted && (
         <Canvas
-          // retina-sharp edges at negligible cost for a 34-42px canvas
+          // retina-sharp edges at negligible cost for a small canvas
           dpr={[1, 2]}
           frameloop={reduced ? "demand" : visible ? "always" : "never"}
           camera={{ position: [0, 0, 4.6], fov: 38 }}
-          // Perf: a 34-42px canvas doesn't need MSAA; it was the only
+          // Perf: a small canvas doesn't need MSAA; it was the only
           // remaining always-on GPU cost on desktop.
           gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
           style={{ background: "transparent" }}
-          onCreated={(state) => registerPerfGl("logo", state.gl)}
         >
           <Suspense fallback={null}>
             <LogoModelBoundary>
-              <PicksawLogoRig boltRef={boltRef} onReady={handleLogoReady} reduced={reduced} />
+              <PicksawLogoRig flareRef={flareRef} onReady={handleLogoReady} reduced={reduced} />
             </LogoModelBoundary>
           </Suspense>
         </Canvas>

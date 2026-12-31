@@ -118,9 +118,9 @@ export default function PostCard({ post, isAdmin, index, onClick, onDelete }: Po
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       // Perf: no backdrop-blur on a scrolling card — every phone re-blurs
-      // the storm behind it on EVERY frame of scroll. A denser plain
-      // gradient reads the same over the dark storm.
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/8 bg-[linear-gradient(160deg,rgba(15,21,37,0.82),rgba(7,10,18,0.9))] transition-all duration-400 hover:border-white/15 hover:shadow-2xl hover:shadow-cyan-500/5"
+      // the page behind it on EVERY frame of scroll. A denser plain
+      // gradient reads the same over the identity black.
+      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/8 bg-[linear-gradient(160deg,rgba(17,19,24,0.85),rgba(7,8,12,0.92))] transition-all duration-400 hover:border-electric/35 hover:shadow-[0_24px_60px_-24px_rgb(var(--pk-electric)/0.28)]"
     >
       {/* 9:16 media area */}
       <div className="relative aspect-[9/16] w-full overflow-hidden">

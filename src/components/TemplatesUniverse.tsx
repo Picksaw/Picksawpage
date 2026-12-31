@@ -12,11 +12,11 @@ import { useSound } from "../audio/SoundProvider";
 import { cn } from "../utils/cn";
 
 /**
- * TemplatesUniverse — the classic grid gallery.
- * Serves as the guaranteed fallback when WebGL or motion isn't
- * available (the 3D Journey replaces it on capable browsers).
- * Every card: tilt + glare physics, hover-400ms lazy live preview
- * that auto-scrolls, badges, and the cinematic fullscreen modal.
+ * TemplatesUniverse — the selected-works gallery.
+ * Editorial, slightly staggered grid (middle column dropped) rather
+ * than a uniform template shop. Every card: tilt + glare physics,
+ * crackling electric border, hover-400ms lazy live preview that
+ * auto-scrolls, badges, and the fullscreen live-preview modal.
  */
 
 function domainOf(url: string) {
@@ -132,6 +132,11 @@ function TemplateCard({
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/0 to-electric/0 transition-all duration-700 group-hover:via-white/8 group-hover:to-electric/12"
           />
+          {/* refined inset frame on hover — a gallery mount, not a glow */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-3 z-[5] rounded-2xl border border-electric/0 transition-all duration-500 group-hover:border-electric/30"
+          />
           <span className="glass-strong absolute start-3 top-3 z-10 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-electric">
             {item.name.en}
           </span>
@@ -213,10 +218,11 @@ export default function TemplatesUniverse({ lang }: { lang: Lang }) {
           subtitle={t.templatesSubtitle}
         />
 
-        {/* clean gallery order — every card identical, evenly spaced */}
+        {/* staggered editorial order — the middle column drops half a
+            beat so the grid reads composed, not templated */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TEMPLATES.map((item, i) => (
-            <Reveal key={item.id} delay={(i % 3) * 90} className="h-full">
+            <Reveal key={item.id} delay={(i % 3) * 90} className={`h-full ${i % 3 === 1 ? "lg:mt-14" : ""}`}>
               <TemplateCard item={item} lang={lang} index={i} onOpen={setSelected} />
             </Reveal>
           ))}

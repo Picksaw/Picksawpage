@@ -1,4 +1,4 @@
-/** WebGL availability probe (cached) — used by Logo3D and the Journey. */
+/** WebGL availability probe (cached) — used by Logo3D. */
 let cached: boolean | null = null;
 
 export function hasWebGL(): boolean {

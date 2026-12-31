@@ -2,83 +2,50 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { soundscape } from "./soundscape";
-import { onLightning, onStormLevel } from "../lib/stormEvents";
-import { getTheme, subscribeTheme } from "../lib/themeStore";
-import { THEMES } from "../lib/themes";
 
 interface SoundApi {
-  stormOn: boolean;
   lofiOn: boolean;
-  stormVol: number;
   lofiVol: number;
-  toggleStorm: () => void;
   toggleLofi: () => void;
-  setStormVol: (v: number) => void;
   setLofiVol: (v: number) => void;
   blip: typeof soundscape.blip;
 }
 
 const SoundContext = createContext<SoundApi | null>(null);
 
+/**
+ * SoundProvider — the generative lofi channel + UI blips.
+ * (The old rain/thunder bus and its storm bridges were removed with
+ * the storm world; the site is quiet unless the visitor opts in.)
+ */
 export function SoundProvider({ children }: { children: ReactNode }) {
-  const [stormOn, setStormOn] = useState(false);
-  const [lofiOn, setLofiOn] = useState(false);
-  const [volumes, setVolumes] = useState(() => soundscape.volumes);
-
-  // Bridge global storm events into the audio engine.
-  useEffect(() => {
-    const offBolt = onLightning((intensity) => soundscape.thunder(intensity));
-    const offLevel = onStormLevel((level) => soundscape.setStormLevel(level));
-    // dry daylight themes silence the rain/thunder channel
-    const applyWeather = () =>
-      soundscape.setWeatherFactor(THEMES[getTheme()].rain);
-    applyWeather();
-    const offTheme = subscribeTheme(applyWeather);
-    return () => {
-      offBolt();
-      offLevel();
-      offTheme();
-    };
-  }, []);
-
-  const toggleStorm = useCallback(() => {
-    soundscape.toggle("storm").then((on) => setStormOn(on));
-  }, []);
+  const [lofiOn, setLofiOn] = useState(() => soundscape.lofiOn);
+  const [lofiVol, setLofiVolState] = useState(() => soundscape.lofiVolume);
 
   const toggleLofi = useCallback(() => {
-    soundscape.toggle("lofi").then((on) => setLofiOn(on));
-  }, []);
-
-  const setStormVol = useCallback((v: number) => {
-    soundscape.setVolume("storm", v);
-    setVolumes((prev) => ({ ...prev, storm: v }));
+    soundscape.toggleLofi().then((on) => setLofiOn(on));
   }, []);
 
   const setLofiVol = useCallback((v: number) => {
-    soundscape.setVolume("lofi", v);
-    setVolumes((prev) => ({ ...prev, lofi: v }));
+    soundscape.setVolume(v);
+    setLofiVolState(v);
   }, []);
 
   const value = useMemo<SoundApi>(
     () => ({
-      stormOn,
       lofiOn,
-      stormVol: volumes.storm,
-      lofiVol: volumes.lofi,
-      toggleStorm,
+      lofiVol,
       toggleLofi,
-      setStormVol,
       setLofiVol,
       blip: (kind?: "hover" | "click" | "toggle" | "success") =>
         soundscape.blip(kind ?? "hover"),
     }),
-    [stormOn, lofiOn, volumes, toggleStorm, toggleLofi, setStormVol, setLofiVol]
+    [lofiOn, lofiVol, toggleLofi, setLofiVol]
   );
 
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
@@ -89,13 +56,9 @@ export function useSound() {
   if (!ctx) {
     // Safe no-op fallback so components work outside the provider too.
     return {
-      stormOn: false,
       lofiOn: false,
-      stormVol: 0.75,
       lofiVol: 0.8,
-      toggleStorm: () => {},
       toggleLofi: () => {},
-      setStormVol: () => {},
       setLofiVol: () => {},
       blip: (() => {}) as typeof soundscape.blip,
     } satisfies SoundApi;

@@ -68,7 +68,7 @@ export default function PreviewModal({
         type="button"
         aria-label={t.closeLabel}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-storm-950/60 backdrop-blur-xl"
+        className="absolute inset-0 cursor-default bg-ink-950/60 backdrop-blur-xl"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

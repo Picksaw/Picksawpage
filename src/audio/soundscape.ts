@@ -1,9 +1,6 @@
 /**
- * SoundscapeEngine — fully synthesized WebAudio sound design for Picksaw V2.
+ * SoundscapeEngine — fully synthesized WebAudio sound design for Picksaw.
  *
- *  STORM bus  : layered rain (far hiss / mid wash / near drops) whose level
- *               tracks storm intensity, wind gusts, and thunder bursts that
- *               trigger on real lightning strikes from the storm canvas.
  *  LOFI bus   : a generative lofi-hiphop arrangement — 8-bar form with a
  *               borrowed-chord turnaround, arpeggiated rootless Rhodes
  *               voicings, a call-and-response melody through tape echo,
@@ -11,56 +8,47 @@
  *               walking bass, vinyl crackle, stereo placement and soft
  *               tape saturation. Composed live in the browser — no audio
  *               files, no licensing, never the same twice.
- *  SFX bus    : tiny UI blips for hovers, toggles and success states.
+ *  SFX bus    : tiny UI blips for hovers, toggles and success states
+ *               (only while the lofi channel is on — a silent site
+ *               stays silent).
  *
- * Everything starts silent. Channels are enabled by the user (dock buttons)
- * so we never autoplay audio.
+ * Everything starts silent. The channel is enabled by the user (dock
+ * button) so we never autoplay audio.
+ *
+ * (The former rain/thunder "storm" bus was removed with the old storm
+ * world — see WEBSITE_UPGRADE.md, art-direction reset.)
  */
-
-type Channel = "storm" | "lofi";
 
 const STORAGE_KEY = "picksaw:sound";
 
 interface SavedPrefs {
-  storm: boolean;
   lofi: boolean;
-  stormVol: number;
   lofiVol: number;
 }
 
 function loadPrefs(): SavedPrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SavedPrefs>;
       return {
-        storm: false,
-        lofi: false,
-        stormVol: 0.75,
-        lofiVol: 0.8,
-        ...JSON.parse(raw),
+        lofi: parsed.lofi ?? false,
+        lofiVol: parsed.lofiVol ?? 0.8,
       };
+    }
   } catch {
     /* ignore */
   }
-  return { storm: false, lofi: false, stormVol: 0.75, lofiVol: 0.8 };
+  return { lofi: false, lofiVol: 0.8 };
 }
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
-function makeNoiseBuffer(ctx: AudioContext, seconds: number, kind: "white" | "brown") {
+function makeNoiseBuffer(ctx: AudioContext, seconds: number) {
   const len = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buffer.getChannelData(0);
-  if (kind === "white") {
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-  } else {
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      last = (last + 0.02 * white) / 1.02;
-      data[i] = last * 3.2;
-    }
-  }
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   return buffer;
 }
 
@@ -103,16 +91,10 @@ const MELODY_SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91];
 export class SoundscapeEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private stormBus: GainNode | null = null;
   private lofiBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
 
-  // rain — a real CC0 recording (public/audio/rain-loop.ogg), looped
-  // through the WebAudio graph so fades + volume match the rest
-  private rainEl: HTMLAudioElement | null = null;
-  private rainGain: GainNode | null = null;
-
-  private noiseBuffers: { white: AudioBuffer; brown: AudioBuffer } | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
 
   // lofi scheduler
   private schedulerId: number | null = null;
@@ -122,23 +104,19 @@ export class SoundscapeEngine {
   private melodyEcho: GainNode | null = null; // send for the lead voice
   private melodyWalk = 4; // random-walk index into MELODY_SCALE
 
-  private stormLevel = 0; // 0..1 target used by rain mixer
-  // 0 in clear/cloudy daylight themes (no rain or thunder), 1 in the storm
-  private weatherFactor = 1;
   private prefs: SavedPrefs = loadPrefs();
 
-  get enabled() {
-    return { storm: this.prefs.storm, lofi: this.prefs.lofi };
+  get lofiOn() {
+    return this.prefs.lofi;
   }
 
-  get volumes() {
-    return { storm: this.prefs.stormVol, lofi: this.prefs.lofiVol };
+  get lofiVolume() {
+    return this.prefs.lofiVol;
   }
 
-  /** Live per-channel volume (0..1), persisted. */
-  setVolume(channel: Channel, v: number) {
-    const key = channel === "storm" ? "stormVol" : "lofiVol";
-    this.prefs[key] = Math.max(0, Math.min(1, v));
+  /** Live lofi volume (0..1), persisted. */
+  setVolume(v: number) {
+    this.prefs.lofiVol = Math.max(0, Math.min(1, v));
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.prefs));
     } catch {
@@ -146,18 +124,6 @@ export class SoundscapeEngine {
     }
     if (this.ctx) {
       const t = this.ctx.currentTime;
-      this.stormBus!.gain.setTargetAtTime(
-        this.prefs.storm ? 1 : 0,
-        t,
-        0.25
-      );
-      this.rainGain?.gain.setTargetAtTime(
-        this.prefs.storm
-          ? this.prefs.stormVol * (0.55 + this.stormLevel * 0.4)
-          : 0,
-        t,
-        0.25
-      );
       this.lofiBus!.gain.setTargetAtTime(
         this.prefs.lofi ? 0.9 * this.prefs.lofiVol : 0,
         t,
@@ -181,18 +147,6 @@ export class SoundscapeEngine {
       this.master = ctx.createGain();
       this.master.gain.value = 0.9;
       this.master.connect(ctx.destination);
-
-      // STORM chain — highshelf tames top-end hiss so rain stays soft
-      this.stormBus = ctx.createGain();
-      this.stormBus.gain.value = 0;
-      const stormHiss = ctx.createBiquadFilter();
-      stormHiss.type = "highshelf";
-      stormHiss.frequency.value = 3400;
-      stormHiss.gain.value = -4;
-      const stormWarmth = ctx.createBiquadFilter();
-      stormWarmth.type = "highpass";
-      stormWarmth.frequency.value = 60;
-      this.stormBus.connect(stormHiss).connect(stormWarmth).connect(this.master);
 
       // LOFI chain — warmth filters + gentle tape saturation
       this.lofiBus = ctx.createGain();
@@ -226,109 +180,12 @@ export class SoundscapeEngine {
       this.sfxBus.gain.value = 0.5;
       this.sfxBus.connect(this.master);
 
-      this.noiseBuffers = {
-        white: makeNoiseBuffer(ctx, 4, "white"),
-        brown: makeNoiseBuffer(ctx, 5, "brown"),
-      };
+      this.noiseBuffer = makeNoiseBuffer(ctx, 4);
 
       return ctx;
     } catch {
       return null;
     }
-  }
-
-  /** Load + wire the real rain recording (once). */
-  private setupRain(ctx: AudioContext) {
-    if (this.rainEl) return;
-    try {
-      const el = new Audio(`${import.meta.env.BASE_URL}audio/rain-loop.ogg`);
-      el.loop = true;
-      el.preload = "auto";
-      const src = ctx.createMediaElementSource(el);
-      const hp = ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = 70; // rumble control
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 9500; // natural, just taming the very top
-      const g = ctx.createGain();
-      g.gain.value = 0;
-      src.connect(hp).connect(lp).connect(g).connect(this.master!);
-      this.rainEl = el;
-      this.rainGain = g;
-    } catch {
-      /* recording unavailable — thunder still works */
-    }
-  }
-
-  /** Scroll storm level — the real rain swells gently with it. */
-  setStormLevel(level: number) {
-    this.stormLevel = Math.max(0, Math.min(1, level));
-    if (!this.ctx || !this.prefs.storm || !this.rainGain) return;
-    const t = this.ctx.currentTime;
-    const v = this.prefs.stormVol * (0.55 + this.stormLevel * 0.4) * this.weatherFactor;
-    this.rainGain.gain.setTargetAtTime(v, t, 1.2);
-  }
-
-  /** 1 during the thunderstorm, 0 in dry daylight themes. */
-  setWeatherFactor(f: number) {
-    this.weatherFactor = Math.max(0, Math.min(1, f));
-    if (this.ctx) this.setStormLevel(this.stormLevel);
-  }
-
-  /** Thunder burst synced to a lightning strike. intensity 0..1+ */
-  thunder(intensity: number) {
-    if (!this.ctx || !this.prefs.storm || !this.noiseBuffers) return;
-    if (this.weatherFactor < 0.05) return; // dry daylight — no thunder
-    const ctx = this.ctx;
-    const t0 = ctx.currentTime + 0.03 + Math.random() * 0.12; // sound lags flash slightly
-    const i = Math.max(0.3, Math.min(1.2, intensity)) * (0.35 + this.prefs.stormVol * 0.65);
-    const out = this.stormBus!;
-
-    // crack — sharp high transient for close strikes
-    if (i > 0.55) {
-      const crack = ctx.createBufferSource();
-      crack.buffer = this.noiseBuffers.white;
-      const cf = ctx.createBiquadFilter();
-      cf.type = "highpass";
-      cf.frequency.value = 1400;
-      const cg = ctx.createGain();
-      cg.gain.setValueAtTime(0.0001, t0);
-      cg.gain.exponentialRampToValueAtTime(0.2 * i, t0 + 0.012);
-      cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
-      crack.connect(cf).connect(cg).connect(out);
-      crack.start(t0, Math.random() * 2, 0.4);
-      crack.stop(t0 + 0.5);
-    }
-
-    // rumble — brown noise, falling lowpass, long exponential tail
-    const rumble = ctx.createBufferSource();
-    rumble.buffer = this.noiseBuffers.brown;
-    rumble.playbackRate.value = 0.32 + Math.random() * 0.26;
-    const rf = ctx.createBiquadFilter();
-    rf.type = "lowpass";
-    rf.frequency.setValueAtTime(180 * i, t0);
-    rf.frequency.exponentialRampToValueAtTime(55, t0 + 2.6);
-    const rg = ctx.createGain();
-    rg.gain.setValueAtTime(0.0001, t0);
-    rg.gain.exponentialRampToValueAtTime(0.4 * i, t0 + 0.09 + Math.random() * 0.12);
-    rg.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4 + Math.random() * 1.6);
-    rumble.connect(rf).connect(rg).connect(out);
-    rumble.start(t0, Math.random() * 2);
-    rumble.stop(t0 + 4.5);
-
-    // sub thump you feel in your chest
-    const sub = ctx.createOscillator();
-    sub.type = "sine";
-    sub.frequency.setValueAtTime(52, t0);
-    sub.frequency.exponentialRampToValueAtTime(30, t0 + 1.1);
-    const sg = ctx.createGain();
-    sg.gain.setValueAtTime(0.0001, t0);
-    sg.gain.exponentialRampToValueAtTime(0.22 * i, t0 + 0.06);
-    sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.4);
-    sub.connect(sg).connect(out);
-    sub.start(t0);
-    sub.stop(t0 + 1.6);
   }
 
   // ── generative lofi — the arrangement ────────────────────────────────────
@@ -548,7 +405,7 @@ export class SoundscapeEngine {
   private snare(time: number, vel: number, ghost: boolean) {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffers!.white;
+    src.buffer = this.noiseBuffer!;
     const f = ctx.createBiquadFilter();
     f.type = "bandpass";
     f.frequency.value = ghost ? 2600 : 1900;
@@ -566,7 +423,7 @@ export class SoundscapeEngine {
   private hat(time: number, vel: number, open: boolean) {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffers!.white;
+    src.buffer = this.noiseBuffer!;
     src.playbackRate.value = 1.6;
     const f = ctx.createBiquadFilter();
     f.type = "highpass";
@@ -586,7 +443,7 @@ export class SoundscapeEngine {
   private crackle(time: number) {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffers!.white;
+    src.buffer = this.noiseBuffer!;
     const f = ctx.createBiquadFilter();
     f.type = "highpass";
     f.frequency.value = 4800;
@@ -603,7 +460,7 @@ export class SoundscapeEngine {
 
   blip(kind: "hover" | "click" | "toggle" | "success" = "hover") {
     if (!this.ctx) return;
-    if (!this.prefs.storm && !this.prefs.lofi) return; // respect "all quiet" state
+    if (!this.prefs.lofi) return; // respect the "all quiet" state
     const ctx = this.ctx;
     const t = ctx.currentTime;
     const table: Record<typeof kind, { f0: number; f1: number; dur: number; v: number }> = {
@@ -626,9 +483,10 @@ export class SoundscapeEngine {
     o.stop(t + dur + 0.05);
   }
 
-  // ── channel toggles ──────────────────────────────────────────────────────
+  // ── channel toggle ───────────────────────────────────────────────────────
 
-  async toggle(channel: Channel): Promise<boolean> {
+  /** Toggle the lofi channel. Returns the new on/off state. */
+  async toggleLofi(): Promise<boolean> {
     const ctx = this.ensureCtx();
     if (!ctx) return false;
     if (ctx.state === "suspended") {
@@ -638,18 +496,14 @@ export class SoundscapeEngine {
         /* ignore */
       }
     }
-    this.prefs[channel] = !this.prefs[channel];
+    this.prefs.lofi = !this.prefs.lofi;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.prefs));
     } catch {
       /* ignore */
     }
     this.applyChannels();
-    // Immediate feedback so enabling never feels like a dead button
-    if (channel === "storm" && this.prefs.storm) {
-      window.setTimeout(() => this.thunder(0.45), 350);
-    }
-    return this.prefs[channel];
+    return this.prefs.lofi;
   }
 
   private applyChannels() {
@@ -657,29 +511,6 @@ export class SoundscapeEngine {
     if (!ctx) return;
     const t = ctx.currentTime;
 
-    // STORM — the real rain recording + synced synth thunder
-    if (this.prefs.storm) {
-      this.setupRain(ctx);
-      if (this.rainEl && this.rainEl.paused) {
-        this.rainEl.play().catch(() => {
-          /* user gesture already happened via the toggle */
-        });
-      }
-      const v = this.prefs.stormVol * (0.55 + this.stormLevel * 0.4) * this.weatherFactor;
-      this.rainGain?.gain.setTargetAtTime(v, t, 0.8);
-      this.stormBus!.gain.setTargetAtTime(1, t, 0.4);
-    } else {
-      this.rainGain?.gain.setTargetAtTime(0, t, 0.6);
-      this.stormBus!.gain.setTargetAtTime(0, t, 0.4);
-      const el = this.rainEl;
-      if (el && !el.paused) {
-        window.setTimeout(() => {
-          if (!this.prefs.storm) el.pause();
-        }, 1200);
-      }
-    }
-
-    // LOFI
     this.lofiBus!.gain.setTargetAtTime(
       this.prefs.lofi ? 0.9 * this.prefs.lofiVol : 0,
       t,

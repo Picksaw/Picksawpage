@@ -3,8 +3,6 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { RoomEnvironment } from "three-stdlib";
 import * as THREE from "three";
-import { getTheme } from "../../lib/themeStore";
-import { THEMES, createLiveTheme, easeTheme, type ThemeParams } from "../../lib/themes";
 
 /**
  * PicksawLogoRig — the reusable master-logo animation system.
@@ -16,18 +14,23 @@ import { THEMES, createLiveTheme, easeTheme, type ThemeParams } from "../../lib/
  *   entrance   each part starts offset along its own axis with a
  *              slight rotation, then settles into its authored
  *              transform (staggered ring → star → chevron)
- *   idle       a sub-centimetre breathing offset per part, so the
- *              assembled mark stays alive without ever breaking apart
- *   lightning  a strike flares the parts briefly outward along the
- *              same axes, then they fall back into place
+ *   idle       a sub-centimetre breathing offset per part, plus a
+ *              slow ±22° yaw drift so the chrome catches the light —
+ *              the mark stays assembled and alive, never spinning
+ *   flare      an owner-driven pulse (hover/tap on the logo in
+ *              Logo3D) briefly opens the parts along their axes and
+ *              lifts the rim light, then they fall home
  *
  * The settled state is always the authored transform — animation
  * offsets are applied relative to the captured authored
  * position/quaternion and never baked into the asset. With
  * `reduced`, nothing moves at all.
  *
- * Lighting is scene-only: theme-retinted lights + a procedural
- * RoomEnvironment PMREM (no HDR fetch). Materials are never touched.
+ * Lighting is scene-only and fixed to the identity palette —
+ * electric cyan key accents, lightning-blue back rim, silver key —
+ * over a procedural RoomEnvironment PMREM (no HDR fetch). Together
+ * with the slow drift this reads as iridescent chrome: silver metal
+ * with cyan/blue spectral shifts. Materials are never touched.
  */
 
 /** Original master asset in public/ — served verbatim, never converted. */
@@ -44,7 +47,10 @@ const PART_CONFIG = [
 
 const ENTRANCE_DURATION = 1.15;
 const IDLE_AMPLITUDE = 0.045;
-const STRIKE_AMPLITUDE = 0.5;
+const FLARE_AMPLITUDE = 0.5;
+/** slow yaw drift — ±0.38 rad over ~48s; a turntable for chrome, not a spin */
+const DRIFT_AMPLITUDE = 0.38;
+const DRIFT_SPEED = 0.13;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
@@ -61,12 +67,13 @@ interface LogoPart {
 }
 
 export default function PicksawLogoRig({
-  boltRef,
+  flareRef,
   onReady,
   reduced = false,
 }: {
-  /** lightning intensity 0..~1.4, decayed by the owner (Logo3D) */
-  boltRef: React.RefObject<number>;
+  /** interaction flare 0..~1.2, raised by the owner (Logo3D) and
+   *  decayed here — hover/tap opens the parts; nothing else moves them */
+  flareRef: React.RefObject<number>;
   onReady: () => void;
   reduced?: boolean;
 }) {
@@ -74,13 +81,6 @@ export default function PicksawLogoRig({
   const { gl, scene: canvasScene, invalidate } = useThree();
   const group = useRef<THREE.Group>(null);
   const flashLight = useRef<THREE.PointLight>(null);
-  const accentLight = useRef<THREE.PointLight>(null);
-  const keyLight = useRef<THREE.DirectionalLight>(null);
-  const backLight = useRef<THREE.PointLight>(null);
-  const live = useRef<ThemeParams>(createLiveTheme(getTheme()));
-  const accentC = useRef(new THREE.Color());
-  const keyC = useRef(new THREE.Color());
-  const deepC = useRef(new THREE.Color());
   const startRef = useRef(-1);
   const scratchQ = useRef(new THREE.Quaternion());
 
@@ -157,59 +157,36 @@ export default function PicksawLogoRig({
     if (!g) return;
     const t = state.clock.elapsedTime;
 
-    // ease toward cursor — max ~5° tilt, gentle
+    // ease toward cursor — max ~5° tilt, gentle; plus the slow
+    // choreographed drift so the chrome keeps turning through the
+    // light (spectral cyan/blue shifts on the metal)
     current.current.x += (target.current.x - current.current.x) * Math.min(1, delta * 4);
     current.current.y += (target.current.y - current.current.y) * Math.min(1, delta * 4);
-    g.rotation.y = current.current.x * 0.09; // ≈5°
-    g.rotation.x = -current.current.y * 0.05; // ≈3°
+    const driftY = reduced ? 0 : Math.sin(t * DRIFT_SPEED) * DRIFT_AMPLITUDE;
+    const driftX = reduced ? 0 : Math.sin(t * DRIFT_SPEED * 0.7 + 1.3) * 0.06;
+    g.rotation.y = current.current.x * 0.09 + driftY; // ≈5° tilt + slow drift
+    g.rotation.x = -current.current.y * 0.05 + driftX; // ≈3° tilt + breath
 
     // idle float + slight stance
-    g.position.y = Math.sin(t * 0.9) * 0.05;
+    g.position.y = reduced ? 0 : Math.sin(t * 0.9) * 0.05;
 
-    // Atmosphere retint applies to the LIGHTS only (cold cyan by
-    // night, warm golds at dawn, burnt orange/rose at dusk) — the
-    // master's authored material is never touched. The lightning
-    // flash stays cyan.
-    const tp = easeTheme(live.current, THEMES[getTheme()], Math.min(delta, 0.25));
-    accentC.current.setRGB(
-      tp.accent[0] / 255,
-      tp.accent[1] / 255,
-      tp.accent[2] / 255,
-      THREE.SRGBColorSpace,
-    );
-    keyC.current.setRGB(
-      tp.sunLight[0] / 255,
-      tp.sunLight[1] / 255,
-      tp.sunLight[2] / 255,
-      THREE.SRGBColorSpace,
-    );
-    deepC.current.setRGB(
-      tp.holoDeep[0] / 255,
-      tp.holoDeep[1] / 255,
-      tp.holoDeep[2] / 255,
-      THREE.SRGBColorSpace,
-    );
-    if (accentLight.current) accentLight.current.color.copy(accentC.current);
-    if (keyLight.current) keyLight.current.color.copy(keyC.current);
-    if (backLight.current) backLight.current.color.copy(deepC.current);
-
-    // lightning decay → rim-light flare over the mark
-    boltRef.current = Math.max(0, boltRef.current - delta * 2.4);
+    // interaction flare decays here (owner raises it) → rim-light lift
+    flareRef.current = Math.max(0, flareRef.current - delta * 2.4);
     if (flashLight.current) {
-      flashLight.current.intensity = 6 + boltRef.current * 60;
+      flashLight.current.intensity = 6 + flareRef.current * 60;
     }
 
     // ── per-part choreography ────────────────────────────────────
     if (reduced) return;
     if (startRef.current < 0) startRef.current = t;
     const elapsed = t - startRef.current;
-    const bolt = Math.min(boltRef.current, 1.2);
+    const flare = Math.min(flareRef.current, 1.2);
     for (const part of parts) {
       const local = clamp01((elapsed - part.delay) / ENTRANCE_DURATION);
       const e = easeOutExpo(local);
       const idle = Math.sin(t * 0.9 + part.phase) * IDLE_AMPLITUDE;
-      // entrance dominates first; idle/strike only once assembled
-      const amt = 1 - e + (idle + bolt * STRIKE_AMPLITUDE) * e;
+      // entrance dominates first; idle/flare only once assembled
+      const amt = 1 - e + (idle + flare * FLARE_AMPLITUDE) * e;
       part.node.position.copy(part.authoredPos).addScaledVector(part.dir, amt);
       scratchQ.current.copy(part.spin).slerp(IDENTITY_Q, e);
       part.node.quaternion.copy(part.authoredQuat).multiply(scratchQ.current);
@@ -218,10 +195,11 @@ export default function PicksawLogoRig({
 
   return (
     <group ref={group}>
-      {/* key + back lights live here so they can retint per weather */}
+      {/* fixed identity studio: silver key, bolt-blue back rim.
+          Lights only — the authored material is never touched. */}
       <ambientLight intensity={0.35} />
-      <directionalLight ref={keyLight} position={[-3, 4, 3]} intensity={1.5} color="#eaf6ff" />
-      <pointLight ref={backLight} position={[-2, -2, -2]} intensity={10} color="#2a6cff" />
+      <directionalLight position={[-3, 4, 3]} intensity={1.5} color="#eaf6ff" />
+      <pointLight position={[-2, -2, -2]} intensity={10} color="#176bff" />
 
       {/* the master logo itself — original scene, original transforms,
           original Material.004; only the fit group around it centers
@@ -232,11 +210,11 @@ export default function PicksawLogoRig({
         </group>
       </group>
 
-      {/* lightning flash light */}
+      {/* flare light — lifts on interaction */}
       <pointLight ref={flashLight} position={[1.4, 0.6, 1.8]} intensity={6} color="#9fe8ff" distance={9} />
 
-      {/* atmosphere accent rim light (theme-driven) */}
-      <pointLight ref={accentLight} position={[3, -1, 2]} intensity={18} color="#4fd8ff" />
+      {/* electric-cyan accent rim — the chrome's spectral edge */}
+      <pointLight position={[3, -1, 2]} intensity={18} color="#00e5ff" />
     </group>
   );
 }

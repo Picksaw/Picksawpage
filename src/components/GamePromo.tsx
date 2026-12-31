@@ -1,6 +1,7 @@
 import Reveal from "./Reveal";
 import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import { SITE_IMAGES } from "../config/siteImages";
+import { BoltField } from "./art/ElectricGraffiti";
 
 /**
  * GamePromo — StormBlade flagship treatment.
@@ -44,10 +45,19 @@ export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
           />
           <div aria-hidden className="halftone halftone-fade pointer-events-none absolute -top-16 end-0 h-64 w-64 opacity-70" />
           <div aria-hidden className="scratch-hatch pointer-events-none absolute inset-x-0 bottom-0 h-10 opacity-60" />
+          {/* authored graffiti corner + cropped ghost wordmark */}
+          <BoltField seed={19} className="pointer-events-none absolute -top-6 end-0 h-64 w-[30rem] opacity-25" />
+          <span
+            aria-hidden
+            dir="ltr"
+            className="text-iridescent pointer-events-none absolute -bottom-7 start-4 select-none whitespace-nowrap text-7xl font-black leading-none opacity-[0.08] sm:text-8xl"
+          >
+            STORMBLADE
+          </span>
 
           <div className="relative flex flex-col items-start gap-8 px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center lg:gap-12">
-            {/* game icon in a framed plate */}
-            <div className="relative shrink-0">
+            {/* game icon in a framed plate — tilts a degree on hover */}
+            <div className="relative shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-2 group-hover:scale-[1.03]">
               <div
                 aria-hidden
                 className="absolute inset-0 -m-3 rounded-[2rem] blur-2xl transition-opacity duration-700 group-hover:opacity-100"
@@ -76,7 +86,7 @@ export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
                   {host}
                 </span>
               </p>
-              <h3 className="mt-3 text-4xl font-black leading-none tracking-tight text-white sm:text-5xl lg:text-6xl">
+              <h3 className="mt-3 text-5xl font-black leading-none tracking-tight text-white sm:text-6xl lg:text-7xl">
                 Storm
                 <span
                   className="serif-accent ps-1 font-normal"
@@ -91,6 +101,12 @@ export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
                   : "Picksaw's featured game — play it right from here."}
               </p>
             </div>
+
+            {/* editorial slash divider (desktop) */}
+            <span
+              aria-hidden
+              className="hidden h-24 w-px shrink-0 bg-gradient-to-b from-transparent via-electric/40 to-transparent lg:block"
+            />
 
             {/* play action */}
             <a

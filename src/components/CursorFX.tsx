@@ -1,18 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 
 /**
- * CursorFX — the storm acknowledges your presence.
+ * CursorFX — a calm electric aura that trails the cursor.
  *
- * Desktop: a soft electric spotlight follows the cursor with spring
- * physics (the storm canvas independently repels nearby raindrops).
- * Everyone: clicking empty space spawns a tiny rain-splash ripple —
- * both a DOM ring and a canvas ripple via the `picksaw:splash` event.
+ * A single soft cyan bloom with spring physics follows the pointer on
+ * fine pointers only, and never for reduced-motion users. It renders
+ * nothing interactive and costs one composited div. (The old storm
+ * version's splash ripples + canvas event went with the storm world.)
  */
 export default function CursorFX() {
   const [enabled, setEnabled] = useState(false);
-  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
-  const ripplesRef = useRef(ripples);
 
   const x = useMotionValue(-400);
   const y = useMotionValue(-400);
@@ -23,70 +21,28 @@ export default function CursorFX() {
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setEnabled(fine && !reduced);
+    if (!fine || reduced) return;
 
     const onMove = (e: PointerEvent) => {
       x.set(e.clientX);
       y.set(e.clientY);
     };
-
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target?.closest(
-          "a, button, input, textarea, select, label, [role='button'], iframe, canvas[data-interactive]"
-        )
-      ) {
-        return; // clicks on UI are intentional — no splash
-      }
-      const id = Date.now() + Math.random();
-      const next = [...ripplesRef.current.slice(-4), { id, x: e.clientX, y: e.clientY }];
-      ripplesRef.current = next;
-      setRipples(next);
-      window.setTimeout(() => {
-        const cleaned = ripplesRef.current.filter((r) => r.id !== id);
-        ripplesRef.current = cleaned;
-        setRipples(cleaned);
-      }, 900);
-      // canvas ripple in the storm
-      window.dispatchEvent(
-        new CustomEvent("picksaw:splash", { detail: { x: e.clientX, y: e.clientY } })
-      );
-    };
-
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
-    };
+    return () => window.removeEventListener("pointermove", onMove);
   }, [x, y]);
 
+  if (!enabled) return null;
+
   return (
-    <>
-      {enabled && (
-        <motion.div
-          aria-hidden
-          className="pointer-events-none fixed z-[5] h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen"
-          style={{
-            left: sx,
-            top: sy,
-            background:
-              "radial-gradient(circle, rgb(var(--accent)/0.07) 0%, rgb(var(--accent)/0.025) 35%, transparent 65%)",
-          }}
-        />
-      )}
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-[65]">
-        {ripples.map((r) => (
-          <motion.span
-            key={r.id}
-            className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-electric/60"
-            style={{ left: r.x, top: r.y }}
-            initial={{ scale: 0.2, opacity: 0.8 }}
-            animate={{ scale: 6, opacity: 0 }}
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          />
-        ))}
-      </div>
-    </>
+    <motion.div
+      aria-hidden
+      className="pointer-events-none fixed left-0 top-0 z-[2] h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+      style={{
+        x: sx,
+        y: sy,
+        background:
+          "radial-gradient(circle, rgb(var(--pk-electric) / 0.055) 0%, rgb(var(--pk-bolt) / 0.03) 38%, transparent 68%)",
+      }}
+    />
   );
 }

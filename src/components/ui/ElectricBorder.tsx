@@ -1,18 +1,13 @@
 import { useEffect, useRef } from "react";
 import { cn } from "../../utils/cn";
-import { reportFrameCost } from "../../lib/perfProbe";
-import { useThemeId } from "../../lib/themeStore";
-import { THEMES, rgbCss } from "../../lib/themes";
 
 /**
  * ElectricBorder — animated lightning that crackles around the edge of
  * an element, ported from the CodePen "Electric Border (iOS Safe)" by
  * BalintFerenczy: https://codepen.io/BalintFerenczy/pen/yyYErXa
  *
- * The drawing core lives in `ElectricPainter` (no DOM dependencies) so
- * the exact same bolt math drives BOTH the DOM template cards here and
- * the WebGL corridor frames in the 3D Journey (see
- * `journey/JourneyElectricBorder.tsx`).
+ * The drawing core lives in `ElectricPainter` (no DOM dependencies) —
+ * pure canvas 2D, reused wherever a crackling bolt edge is wanted.
  */
 
 export interface ElectricPainterOptions {
@@ -39,7 +34,7 @@ export interface ElectricPainterOptions {
 /**
  * Pure drawing core — holds the noise engine + rounded-rect perimeter
  * math and renders frames into any 2D context. No DOM, no rAF: the
- * DOM component and the WebGL journey both drive it.
+ * DOM component above drives it.
  */
 export class ElectricPainter {
   private time = 0;
@@ -432,11 +427,9 @@ class ElectricBorderEngine {
     if (!this.painter) return;
     const dt = Math.min((now - this.last) / 1000, 0.1) * 1000;
     this.last = now;
-    const t0 = performance.now();
     this.painter.setActive(this.opts.getActive());
     this.painter.advance(dt);
     this.draw();
-    reportFrameCost("border", performance.now() - t0);
   }
 }
 
@@ -464,9 +457,8 @@ export default function ElectricBorder({
   active = false,
   className,
 }: ElectricBorderProps) {
-  // default bolt colour follows the selected atmosphere theme
-  const themeId = useThemeId();
-  color = color ?? rgbCss(THEMES[themeId].accent);
+  // default bolt colour is the fixed identity electric cyan (#00E5FF)
+  color = color ?? "#00E5FF";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<ElectricBorderEngine | null>(null);
   const activeRef = useRef(active);

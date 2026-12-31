@@ -99,3 +99,53 @@ dev-server preview in the user's browser (see Stage 5).
 Master asset invariant throughout: `public/PICKSAW_MASTER.glb`
 SHA-256 `fd58a6e3…8993d`, 66,056,464 bytes — never modified
 (see `GLB_ASSET.md`), including in `dist/` after the full build.
+
+
+## Art-direction reset — iridescent chrome × electric cyan × lightning graffiti (2026-12-31)
+
+The storm/street/city world from Stages 1–5 was removed entirely and
+replaced with an editorial digital-art identity. Nothing from the old
+world was re-skinned; the scenery is gone, not swapped.
+
+**Removed**
+
+- 3D journey (`src/components/journey/*`, `AboutFrames`), the nine
+  city GLBs + road texture set in `public/` (~27 MB), `rain-loop.ogg`.
+- `StormBackground` weather canvas, storm store/events, daylight
+  theme system (`themes.ts`, `themeStore.ts`, `ThemeSwitcher`) and
+  its CSS `[data-theme]` overrides + legibility scrim.
+- Storm audio bus (rain recording, synth thunder, weather factor) —
+  the lofi engine and UI blips remain, lofi-only.
+- `DevPanel` + perf probe, `assetProgress` (city loading), cursor
+  splash ripples, the "storm" typing easter egg, idle-shimmer.
+- `scripts/compress-assets.mjs` is now an integrity guard for the
+  master (hash check, never writes).
+
+**Built**
+
+- **Hero** (`src/components/Hero.tsx`): asymmetric editorial spread —
+  oversized type with serif-italic accent, ghost outline wordmark,
+  vertical furniture labels, and the real master GLB (`Logo3D` +
+  `PicksawLogoRig`) as a lit chrome object inside a sprayed ring.
+  Rig lighting is now fixed to the identity palette (cyan rim /
+  bolt-blue back / silver key over RoomEnvironment PMREM) with a
+  slow ±22° drift; the lightning flare became an interaction flare.
+- **Electric graffiti** (`src/components/art/ElectricGraffiti.tsx`):
+  hand-authored SVG strikes, seeded spray fields, ink splatter and
+  scratch hatching — behind the hero type, around the logo, as
+  section dividers, in the StormBlade panel corner.
+- **Showcase:** StormBlade flagship with ghost wordmark, tilted icon
+  plate and slash divider; Selected Works became a staggered
+  editorial grid (middle column dropped) with a refined hover frame.
+- **Feed → The Archive:** catalogue header with real counts,
+  graffiti divider, identity-styled filters/cards. API, routes,
+  admin and modals unchanged.
+- Copy (EN+FA) de-stormed; brand guidelines updated
+  (`docs/brand-guidelines.md`); resource mapping in
+  `docs/resource-implementation-report.md`.
+
+**Verification:** `tsc --noEmit` clean; full `npm run build` passes
+(main + six templates); bundle contains zero old-world strings;
+dev-server modules HTTP 200; master SHA-256 unchanged in `public/`
+and `dist/`. No headless browser exists in this sandbox, so final
+visual inspection is the live preview in a real browser.

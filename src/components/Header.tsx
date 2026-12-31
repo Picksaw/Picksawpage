@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Lang } from "../config/siteTexts";
 import { SITE_TEXTS } from "../config/siteTexts";
 import Logo3D from "./Logo3D";
-import ThemeSwitcher from "./ThemeSwitcher";
 import { scrollToTarget } from "../lib/lenis";
 import { cn } from "../utils/cn";
 
@@ -140,9 +139,6 @@ export default function Header({
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            {/* Atmosphere switcher — storm / sunrise / sunset */}
-            <ThemeSwitcher lang={lang} />
-
             {/* Language toggle */}
             <button
               type="button"

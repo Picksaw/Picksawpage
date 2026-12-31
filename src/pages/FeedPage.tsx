@@ -2,6 +2,7 @@ import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import Feed from "../components/Feed";
 import GamePromo from "../components/GamePromo";
 import Reveal from "../components/Reveal";
+import { BoltField, GraffitiDivider } from "../components/art/ElectricGraffiti";
 import { type Post } from "../types";
 
 interface FeedPageProps {
@@ -13,38 +14,86 @@ interface FeedPageProps {
   gameLink: string;
 }
 
+/**
+ * FeedPage — the curated archive.
+ *
+ * Editorial archive header (start-aligned, oversized type, real
+ * catalogue counts), the StormBlade flagship, then the archive grid
+ * itself. Posts remain the real Worker/D1 feed — this page frames
+ * them as a curated digital-art archive, not a social stream.
+ */
 export default function FeedPage({ lang, posts, isAdmin, onPostClick, onDeletePost, gameLink }: FeedPageProps) {
   const t = SITE_TEXTS[lang];
 
+  const counts = {
+    total: posts.length,
+    video: posts.filter((p) => p.type === "video").length,
+    image: posts.filter((p) => p.type === "image").length,
+    music: posts.filter((p) => p.type === "music").length,
+  };
+
   return (
-    <div className="relative">
-      {/* Hero for feed & game */}
-      <section className="relative flex min-h-[50svh] flex-col items-center justify-center px-4 py-28 text-center sm:px-6">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-electric/10 blur-[120px] animate-pulse-slow" />
+    <div className="relative overflow-hidden">
+      {/* ── archive header ── */}
+      <section className="relative px-4 pb-14 pt-36 sm:px-6 sm:pt-40">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute start-[-8%] top-[-10%] h-[420px] w-[420px] rounded-full bg-pk-bolt/10 blur-[120px]" />
+          <BoltField seed={41} className="absolute inset-0 h-full w-full opacity-[0.12]" />
         </div>
 
-        <Reveal>
-          <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-            {t.feedPageTitle}
-          </h1>
-        </Reveal>
+        <div className="relative mx-auto max-w-7xl">
+          <Reveal>
+            <p className="editorial-eyebrow flex items-center gap-3">
+              <span aria-hidden className="inline-block h-px w-10 bg-electric/70" />
+              {t.archiveKicker}
+            </p>
+          </Reveal>
+          <Reveal delay={70}>
+            <h1 className="mt-5 text-5xl font-black leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-8xl">
+              {lang === "en" ? (
+                <>
+                  The <span className="serif-accent font-normal" style={{ color: "rgb(var(--pk-electric))" }}>Archive</span>
+                </>
+              ) : (
+                t.feedPageTitle
+              )}
+            </h1>
+          </Reveal>
+          <Reveal delay={140}>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
+              {t.feedSubtitle}
+            </p>
+          </Reveal>
 
-        <Reveal delay={80}>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
-            {t.feedSubtitle}
-          </p>
-        </Reveal>
+          {/* catalogue counts — real numbers from the feed */}
+          <Reveal delay={210}>
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6 text-start">
+              {[
+                { k: lang === "fa" ? "کل آثار" : "Works", v: counts.total },
+                { k: lang === "fa" ? "تصویر" : "Images", v: counts.image },
+                { k: lang === "fa" ? "ویدیو" : "Video", v: counts.video },
+                { k: lang === "fa" ? "موسیقی و صدا" : "Music & sound", v: counts.music },
+              ].map((s) => (
+                <div key={s.k} className="flex items-baseline gap-2.5">
+                  <dd className="text-2xl font-black tabular-nums text-white">{s.v}</dd>
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">{s.k}</dt>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
       </section>
 
+      <GraffitiDivider seed={53} className="mx-auto h-10 w-full max-w-6xl px-4 opacity-70 sm:px-6" />
+
       {/* Game promo — StormBlade flagship */}
-      <section className="relative px-4 sm:px-6">
-        <div className="mx-auto max-w-5xl">
+      <section className="relative px-4 pt-6 sm:px-6">
+        <div className="mx-auto max-w-6xl">
           <GamePromo gameLink={gameLink} lang={lang} />
         </div>
       </section>
 
-      {/* Feed */}
+      {/* The archive grid */}
       <div id="feed">
         <Feed posts={posts} isAdmin={isAdmin} lang={lang} onPostClick={onPostClick} onDeletePost={onDeletePost} />
       </div>

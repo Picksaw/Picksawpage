@@ -17,26 +17,23 @@
      pull-quotes and section-title flourishes; latin faces only, Persian
      falls back through the fa stack */
   --font-editorial: "Instrument Serif", "Sora Variable", Georgia, serif;
-  /* atmosphere-driven colours — the triplets are swapped on
-     <html data-theme="…"> by the theme store (see lib/themes.ts) */
-  --color-storm-950: rgb(var(--page-bg));
-  --color-storm-900: rgb(var(--page-bg));
+  /* fixed identity colours — one palette, never swapped:
+     near-black ink ground, electric cyan accent */
+  --color-ink-950: rgb(var(--page-bg));
+  --color-ink-900: rgb(var(--page-bg));
   --color-electric: rgb(var(--accent));
   --color-electric-soft: rgb(var(--accent-soft));
-  /* fixed brand primitives (never theme-swapped) — flagship accents such as
-     StormBlade keep the electric identity in every atmosphere */
+  /* brand primitives — flagship accents such as StormBlade */
   --color-pk-electric: rgb(var(--pk-electric));
   --color-pk-bolt: rgb(var(--pk-bolt));
   --color-pk-acid: rgb(var(--pk-acid));
 }
 
-/* ── global lightning variable (0..1) — driven by StormBackground ── */
+/* ── fixed identity tokens ─────────────────────────────────────── */
 :root {
-  --bolt: 0;
-  --accent: 79 216 255; /* electric cyan, rgb space */
-  --accent-soft: 159 232 255;
-  --page-bg: 6 8 15; /* night abyss behind the canvas */
-  --scrim: 0; /* legibility scrim over bright daylight skies */
+  --accent: 0 229 255; /* #00E5FF electric cyan, rgb space */
+  --accent-soft: 159 243 255; /* pale cyan tint of the accent */
+  --page-bg: 5 5 5; /* #050505 identity black */
 
   /* ── Picksaw brand primitives (fixed, three-layer tokens) ──────
      primitive → semantic (--accent aliases above) → component.
@@ -44,46 +41,15 @@
   --pk-electric: 0 229 255; /* #00E5FF — electric cyan */
   --pk-bolt: 23 107 255; /* #176BFF — lightning blue */
   --pk-acid: 185 255 68; /* acid green — sparing punctuation only */
-  --pk-ink: 6 8 15; /* deep black */
-  --pk-graphite: 13 18 28; /* raised graphite surface */
+  --pk-ink: 5 5 5; /* #050505 identity black */
+  --pk-graphite: 17 19 24; /* #111318 raised graphite surface */
   --pk-line: 255 255 255; /* hairlines ride alpha on this triplet */
-}
-
-/* ── atmosphere themes ───────────────────────────────────────────
-   Only accent / page background live in CSS — the sky, sun, city and
-   street are painted from lib/themes.ts and crossfade there. */
-[data-theme="sunrise-clear"] {
-  --accent: 232 150 56; /* dawn gold */
-  --accent-soft: 255 216 164;
-  --page-bg: 28 38 58;
-  --scrim: 0.55;
-}
-[data-theme="sunrise-cloudy"] {
-  --accent: 214 148 90; /* muted amber */
-  --accent-soft: 240 200 165;
-  --page-bg: 34 36 44;
-  --scrim: 0.5;
-}
-[data-theme="sunset-clear"] {
-  --accent: 255 138 72; /* ember orange */
-  --accent-soft: 255 196 150;
-  --page-bg: 36 22 40;
-  --scrim: 0.45;
-}
-[data-theme="sunset-cloudy"] {
-  --accent: 236 110 96; /* dusk coral */
-  --accent-soft: 248 178 158;
-  --page-bg: 26 22 34;
-  --scrim: 0.55;
 }
 
 @layer base {
   html {
     /* Lenis drives scrolling; native smooth fights it */
     scroll-behavior: auto;
-    /* the journey is a scroll-driven scene — an accidental
-       pull-to-refresh mid-city yanks the camera; rubber-band glow
-       at the ends is enough */
     overscroll-behavior-y: contain;
     /* stop iOS inflating text on rotation */
     -webkit-text-size-adjust: 100%;
@@ -111,7 +77,7 @@
 
   /* ── mobile touch polish ───────────────────────────────────────
      No 300ms double-tap-zoom delay on controls and no grey Android
-     tap flash — the site draws its own electric ripples. */
+     tap flash. */
   a,
   button,
   [role="button"],
@@ -153,7 +119,7 @@
     border-radius: 4px;
   }
 
-  /* slim storm scrollbar */
+  /* slim scrollbar */
   ::-webkit-scrollbar {
     width: 10px;
   }
@@ -210,35 +176,24 @@
     -webkit-backdrop-filter: blur(12px);
   }
 
-  /* glass panels catch the lightning — border + inner glow scale with --bolt */
+  /* glass panels carry a steady electric edge — calm, not flashing */
   .bolt-lit {
-    transition: none;
-    border-color: rgb(var(--accent-soft) / calc(0.1 + var(--bolt) * 0.55));
+    border-color: rgb(var(--accent-soft) / 0.22);
     box-shadow:
-      0 0 calc(10px + var(--bolt) * 34px) rgb(var(--accent) / calc(var(--bolt) * 0.28)),
-      inset 0 0 calc(6px + var(--bolt) * 26px) rgb(var(--accent-soft) / calc(var(--bolt) * 0.1));
+      0 0 14px rgb(var(--accent) / 0.08),
+      inset 0 0 10px rgb(var(--accent-soft) / 0.05);
   }
 
   .bolt-text {
-    text-shadow: 0 0 calc(4px + var(--bolt) * 26px) rgb(var(--accent-soft) / calc(0.12 + var(--bolt) * 0.75));
+    text-shadow: 0 0 18px rgb(var(--accent-soft) / 0.35);
   }
 
   .bolt-glow {
-    box-shadow: 0 0 calc(8px + var(--bolt) * 40px) rgb(var(--accent) / calc(0.1 + var(--bolt) * 0.5));
+    box-shadow: 0 0 22px rgb(var(--accent) / 0.18);
   }
 
   .text-glow-cyan {
     text-shadow: 0 0 22px rgb(var(--accent) / 0.5);
-  }
-
-  /* ── legibility scrim — sits between the sky canvas and the page,
-     faded in only by the daylight themes (see [data-theme] below) ── */
-  .theme-scrim {
-    background:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 24%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) 30%);
-    opacity: var(--scrim, 0);
-    transition: opacity 1.4s ease;
   }
 
   /* ── electric underline (nav links) ────────────────────────── */
@@ -262,27 +217,6 @@
     transform: scaleX(1);
   }
 
-  /* ── shimmer sweep (logo inactivity, CTA reflection) ───────── */
-  .shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-  .shimmer::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 40%,
-      rgba(255, 255, 255, 0.14) 48%,
-      rgb(var(--accent-soft) / 0.28) 50%,
-      rgba(255, 255, 255, 0.14) 52%,
-      transparent 60%
-    );
-    transform: translateX(-120%);
-    animation: shimmer-sweep 2.2s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
   /* ── reflection sweep for buttons/cards on hover ───────────── */
   .reflect-sweep {
     position: relative;
@@ -300,16 +234,6 @@
   .reflect-sweep:hover::after,
   .group:hover .reflect-sweep::after {
     transform: translateX(110%) skewX(-12deg);
-  }
-
-  /* ── loader rain lines ─────────────────────────────────────── */
-  .rain-line {
-    position: absolute;
-    top: -15%;
-    width: 1.5px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, transparent, rgb(var(--accent-soft) / 0.55));
-    animation: loader-rain linear infinite;
   }
 
   /* ── equalizer bars (sound buttons) ────────────────────────── */
@@ -429,6 +353,22 @@
       transparent 1px 7px
     );
   }
+
+  /* iridescent chrome text — silver sliding through cyan to bolt blue.
+     For ghost words and single accent words only; never body copy. */
+  .text-iridescent {
+    background: linear-gradient(
+      100deg,
+      #dfe9f5 0%,
+      #9fb6cc 28%,
+      rgb(var(--pk-electric)) 52%,
+      rgb(var(--pk-bolt)) 78%,
+      #dfe9f5 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 @keyframes float {
@@ -445,17 +385,6 @@
   0% { transform: translateY(0); opacity: 1; }
   70% { transform: translateY(12px); opacity: 0; }
   100% { transform: translateY(0); opacity: 0; }
-}
-
-@keyframes shimmer-sweep {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(120%); }
-}
-
-@keyframes loader-rain {
-  0% { transform: translateY(-20vh); opacity: 0; }
-  12% { opacity: 1; }
-  100% { transform: translateY(120vh); opacity: 0.2; }
 }
 
 @keyframes eq-bounce {
@@ -477,24 +406,6 @@
 @keyframes eq {
   0%, 100% { transform: scaleY(0.35); }
   50% { transform: scaleY(1); }
-}
-
-/* ── marquee (template gallery whisper) ─────────────────────── */
-.marquee {
-  animation: marquee-scroll 36s linear infinite;
-}
-@keyframes marquee-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* ── logo shimmer after inactivity ──────────────────────────── */
-body.idle-shimmer .logo-wordmark {
-  animation: wordmark-shimmer 2.4s ease;
-}
-@keyframes wordmark-shimmer {
-  0%, 100% { text-shadow: none; }
-  50% { text-shadow: 0 0 8px rgba(255,255,255,0.6), 0 0 26px rgb(var(--accent-soft) / 0.9); }
 }
 
 /* skeleton shimmer for loading previews */
