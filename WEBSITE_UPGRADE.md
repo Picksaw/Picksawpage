@@ -71,10 +71,31 @@ dev-server preview in the user's browser (see Stage 5).
   cubic-bezier(0.22,1,0.36,1) entrances, reduced-motion respected
   globally (existing CSS kill-switch + component checks).
 
-## Stage 3 — Logo rig · Stage 4 — Sections · Stage 5 — Verify
+## Stages 3–5 — delivered
 
-Status is updated per milestone commit below the history in git log.
+- **Stage 3 (commit `2ea3b34`):** reusable rig at
+  `src/components/logo/PicksawLogoRig.tsx` — staggered assembly
+  entrance, per-part idle breathing, lightning separation flare;
+  settled state is always the authored transform; reduced-motion
+  freezes it. `Logo3D` is now a DOM shell with idle-deferred
+  mounting (the 66 MB master never blocks first paint) and the SVG
+  glyph as loading/error fallback.
+- **Stage 4 (commit `334e938`):** `SectionHeading` design-system
+  component; new editorial **Disciplines** index (real ABOUT_COPY
+  bilingual copy); **StormBlade flagship** redesign (no purple
+  gradients, fixed brand electric, real icon/link only); Selected
+  Works editorial header + card numbering/domains; Feed filter
+  counts/`aria-pressed`, keyboard-openable PostCards; hero copy
+  broadened to the multidisciplinary identity (EN+FA) in the
+  classic hero and the Journey headline layer.
+- **Stage 5 (this commit):** production `npm run build` passes
+  end-to-end (main app + all six integrated templates); changed
+  modules serve HTTP 200 from the dev server with a clean log;
+  EN/FA text keys at parity; unused `@21st-dev/cli` dependency
+  removed. No headless browser exists in this sandbox (Chrome CDN
+  is egress-blocked), so final visual inspection is via the live
+  dev-server preview in a real browser — see the delivery report.
+
 Master asset invariant throughout: `public/PICKSAW_MASTER.glb`
 SHA-256 `fd58a6e3…8993d`, 66,056,464 bytes — never modified
-(see `GLB_ASSET.md`); loading is optimized by idle-deferred mounting
-and the shared drei cache, not by altering the file.
+(see `GLB_ASSET.md`), including in `dist/` after the full build.

@@ -28,7 +28,6 @@
     "three-custom-shader-material": "^6.4.0"
   },
   "devDependencies": {
-    "@21st-dev/cli": "^1.16.0",
     "@tailwindcss/vite": "4.1.17",
     "@types/node": "22.19.17",
     "@types/react": "19.2.7",
