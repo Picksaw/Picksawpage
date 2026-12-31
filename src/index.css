@@ -354,6 +354,18 @@
     );
   }
 
+  /* BorderTrail (Motion Primitives) needs CSS offset-path rect();
+     hide it entirely where unsupported (Firefox <130) instead of
+     leaving a static square stranded in the corner. */
+  .border-trail-guard {
+    display: none;
+  }
+  @supports (offset-path: rect(0 auto auto 0 round 8px)) {
+    .border-trail-guard {
+      display: block;
+    }
+  }
+
   /* iridescent chrome text — silver sliding through cyan to bolt blue.
      For ghost words and single accent words only; never body copy. */
   .text-iridescent {

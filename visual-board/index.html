@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PICKSAW — Visual Asset Discovery Board</title>
+<style>
+  :root{
+    --ink:#050505; --graphite:#111318; --line:rgba(255,255,255,.1);
+    --cyan:#00E5FF; --bolt:#176BFF; --silver:#B9C6D6; --mut:#8b96a5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:#e8eef4;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:56px 24px 96px}
+  .kick{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+  h1{font-size:clamp(2.4rem,6vw,4.4rem);line-height:.98;margin:14px 0 10px;letter-spacing:-.02em}
+  h1 em{font-family:Georgia,serif;font-style:italic;font-weight:400;color:var(--cyan)}
+  .lede{color:var(--mut);max-width:68ch;line-height:1.65;font-size:1.02rem}
+  .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:34px 0 8px}
+  .pick{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:linear-gradient(160deg,rgba(0,229,255,.06),rgba(23,107,255,.04) 60%,transparent)}
+  .pick b{display:block;font-size:.95rem;margin-bottom:5px}
+  .pick span{color:var(--mut);font-size:.82rem;line-height:1.5;display:block}
+  .pick .n{font-size:.68rem;letter-spacing:.26em;color:var(--cyan);text-transform:uppercase;margin-bottom:8px}
+  section{margin-top:64px}
+  .shead{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .shead .no{font-size:.8rem;color:var(--cyan);letter-spacing:.2em;font-weight:700}
+  .shead h2{font-size:1.55rem;margin:0;letter-spacing:-.01em}
+  .shead .lic{margin-left:auto;font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.16em;text-align:right}
+  .grid{display:grid;gap:18px;margin-top:20px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  figure.card{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--graphite)}
+  figure.card img{width:100%;height:230px;object-fit:cover;display:block;background:#000}
+  figure.card.tall img{height:300px}
+  figcaption{padding:14px 16px 16px}
+  figcaption h3{margin:0 0 6px;font-size:.98rem}
+  figcaption p{margin:0;color:var(--mut);font-size:.85rem;line-height:1.55}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--silver)}
+  .chip.ok{border-color:rgba(0,229,255,.45);color:var(--cyan)}
+  .chip.no{border-color:rgba(255,110,110,.4);color:#ff9c9c}
+  .chip.warn{border-color:rgba(255,196,90,.45);color:#ffd08a}
+  .verdict{border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.02);font-size:.92rem;line-height:1.65;color:#c7d2e0}
+  .verdict.reject{border-left-color:#ff8f8f}
+  .verdict b{color:#fff}
+  .textcard{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--graphite)}
+  .textcard h3{margin:0 0 8px;font-size:1rem}
+  .textcard p{margin:0;color:var(--mut);font-size:.87rem;line-height:1.6}
+  .textcard code{color:var(--cyan);font-size:.8rem}
+  .plan{margin-top:20px;border:1px solid rgba(0,229,255,.25);border-radius:16px;padding:20px 22px;background:linear-gradient(120deg,rgba(0,229,255,.05),transparent 55%)}
+  .plan h3{margin:0 0 10px}
+  .plan ul{margin:0;padding-left:18px;color:#c7d2e0;line-height:1.75;font-size:.93rem}
+  footer{margin-top:72px;border-top:1px solid var(--line);padding-top:22px;color:var(--mut);font-size:.84rem;line-height:1.7}
+  a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kick">Visual asset discovery — before implementation</p>
+  <h1>Real assets, inspected.<br><em>Then</em> we build.</h1>
+  <p class="lede">Seven resources were explored at the level of actual previews, source code and
+  license terms — not homepages. Every image below is a real preview of a real asset (Opus gallery
+  renders, LottieFiles previews, shader/lottie references). Verdicts follow the direction:
+  iridescent chrome × electric cyan × experimental editorial × electric graffiti. Nothing generic,
+  no particles-for-their-own-sake, no scenery.</p>
+
+  <div class="picks">
+    <div class="pick"><p class="n">Pick 01 — Opus</p><b>Electric arcs, adapted</b><span>Procedural jagged arcs (midpoint displacement) recolored cyan/bolt and slowed — crawling around the GLB logo + striking between flagship corners on hover.</span></div>
+    <div class="pick"><p class="n">Pick 02 — Paper</p><b>Liquid-metal shader panels</b><span>Contained iridescent chrome surfaces (Apache-2.0) as thin bands — e.g. under the Archive headline — never full-bleed glow.</span></div>
+    <div class="pick"><p class="n">Pick 03 — Motion Primitives</p><b>Editorial mechanics</b><span>Spinning-text badge around the hero ring, spotlight on template cards, border-trail on the flagship, text-scramble kickers. MIT, vendored.</span></div>
+    <div class="pick"><p class="n">Optional — tsParticles</p><b>Confined halo dust only</b><span>~26 slow motes clipped inside the hero logo halo. Off-switch is one config line; your call in the approval question.</span></div>
+  </div>
+
+  <!-- 1 LOTTIEFILES -->
+  <section>
+    <div class="shead"><span class="no">01</span><h2>LottieFiles — free animations</h2><span class="lic">Lottie Simple License · commercial OK</div>
+    <div class="grid g3">
+      <figure class="card"><img src="assets/lottie-2.png" alt="Lightning bolt lottie preview by Chloé Charvoz"><figcaption><h3>“Lightning bolt” — Chloé Charvoz</h3><p>Free public animation, Lottie Simple License: commercial use allowed, attribution encouraged, derivatives allowed under the same license. Source inspected; JSON is 5.1 KB.</p><div class="chips"><span class="chip ok">License ✓ commercial</span><span class="chip no">Delivery ✗ CDN blocked</span></div></figcaption></figure>
+      <figure class="card"><img src="assets/lottie-1.png" alt="Lightning lottie preview"><figcaption><h3>“Lightning” variations</h3><p>Same license, same CDN pattern (assets-v2.lottiefiles.com). Verified from the sandbox: the CDN is unreachable (SSL 000, egress allowlist) — the JSON files cannot be fetched here.</p><div class="chips"><span class="chip warn">Preview ✓ real</span><span class="chip no">File ✗ blocked</span></div></figcaption></figure>
+      <figure class="card"><img src="assets/lottie-3.png" alt="Neon lightning lottie preview"><figcaption><h3>“lightning (neon)”</h3><p>Taste verdict matters more than access: these are pictographic bolt icons. Next to the real GLB mark they read as clip-art — too literal, too cute.</p><div class="chips"><span class="chip no">Taste ✗ icon-like</span></div></figcaption></figure>
+    </div>
+    <p class="verdict reject" style="margin-top:18px"><b>Verdict — reject stock bolts, keep the door open.</b> License is genuinely permissive (Simple License), but bolt icons cheapen the mark and the files can't be delivered from this sandbox anyway. If a truly abstract energy-loop JSON on GitHub (MIT) appears, <code>lottie-web</code> (MIT) can host it — today, Opus's procedural arcs do this job better.</p>
+  </section>
+
+  <!-- 2 RIVE -->
+  <section>
+    <div class="shead"><span class="no">02</span><h2>Rive Community</h2><span class="lic">CC BY 4.0 · attribution required</div>
+    <div class="grid g2">
+      <div class="textcard"><h3>What the community files actually are</h3><p>Inspecting the library: interactive UI widgets — state-machine toggles, cursors, buttons, gauges, character rigs. Superbly built for interface feedback; almost none of it is the abstract chrome/lightning artwork this identity needs. <code>@rive-app/react-canvas</code> (MIT runtime) would host them easily.</p></div>
+      <div class="textcard"><h3>License + delivery reality</h3><p>All community files are CC&nbsp;BY&nbsp;4.0 — commercial use allowed <b>with creator credit + license link + change note</b>. Delivery: <code>.riv</code> files live on Rive's CDN, unreachable from this sandbox (same egress wall as LottieFiles); no suitable GitHub-hosted <code>.riv</code> was found.</p></div>
+    </div>
+    <p class="verdict reject" style="margin-top:18px"><b>Verdict — defer, honestly.</b> Wrong asset class for editorial art direction + attribution duty + blocked delivery. If you ever supply a specific <code>.riv</code> you love, the player integration is a one-file job and I'll credit it properly.</p>
+  </section>
+
+  <!-- 3 OPUS -->
+  <section>
+    <div class="shead"><span class="no">03</span><h2>Opus Motion Library</h2><span class="lic">MIT · github.com/GovinduSasanka</div>
+    <div class="grid g2">
+      <figure class="card tall"><img src="assets/opus-electric-arcs.jpg" alt="Opus electric-arcs motion preview: jagged arcs radiating from an orb"><figcaption><h3>electric-arcs (real gallery render)</h3><p>Source inspected: midpoint-displacement arcs (5 levels), white core over a glow stroke, random drop-outs and flashes, modes radial / between / around, fully transparent-friendly. Default palette is violet-white — one prop change makes it cyan-core/bolt-glow.</p><div class="chips"><span class="chip ok">MIT ✓</span><span class="chip ok">Source inspected ✓</span><span class="chip ok">Pick — adapted</span></div></figcaption></figure>
+      <figure class="card tall"><img src="assets/opus-aurora.jpg" alt="Opus aurora motion preview: landscape with mountains under aurora sky"><figcaption><h3>aurora (real gallery render) — the anti-pattern</h3><p>Gorgeous, and exactly what this redesign must not be: scenery, sky, landscape. Shown to document the discipline — pretty is not the same as on-brief.</p><div class="chips"><span class="chip no">Reject — scenery</span></div></figcaption></figure>
+    </div>
+    <p class="verdict" style="margin-top:18px"><b>Verdict — pick #1, adapted with restraint.</b> Port the <code>boltPoints</code> algorithm into a React SVG layer: <b>around</b> the hero logo ring (slow crawl, sparse, cyan core), and <b>between</b> the flagship panel corners on hover (meaningful interaction, not decoration). Slower hold-frames and lower count than the demo — elegance over Tesla theater. MIT attribution to Govindu Sasanka ships in the file header.</p>
+  </section>
+
+  <!-- 4 TSPARTICLES -->
+  <section>
+    <div class="shead"><span class="no">04</span><h2>tsParticles</h2><span class="lic">MIT · npm @tsparticles/react + slim</div>
+    <div class="grid g2">
+      <figure class="card tall"><img src="assets/tsparticles.png" alt="tsParticles canvas demo screenshot"><figcaption><h3>Preset-driven canvas particles (real demo)</h3><p>JSON-configurable everything: density, drift, links, trails, emitters. MIT, integrates in ~20 lines. The honest risk: default presets read “generic space background” instantly.</p><div class="chips"><span class="chip ok">MIT ✓</span><span class="chip ok">Integrates ✓</span></div></figcaption></figure>
+      <div class="textcard"><h3>The only tasteful use here</h3><p>A <b>confined</b> field: ±26 motes, opacity ≤ .5, no links, no glow orbs, clipped inside the hero halo behind the GLB — dust in a gallery spotlight, not a starfield. Any wider and it becomes the generic cyberpunk wallpaper we refused. Config-only change to remove.</p><div class="chips"><span class="chip warn">Optional micro-layer</span></div></div>
+    </div>
+  </section>
+
+  <!-- 5 THREE.JS HERO COLLECTION -->
+  <section>
+    <div class="shead"><span class="no">05</span><h2>Three.js hero scenes &amp; shaders</h2><span class="lic">Paper Apache-2.0 · ShaderGradient MIT</div>
+    <div class="grid g3">
+      <figure class="card"><img src="assets/paper-chrome.png" alt="Liquid chrome abstract shapes reference"><figcaption><h3>Paper — liquid metal (reference mood)</h3><p>@paper-design/shaders-react (Apache-2.0): real-time liquid-metal / glass shader surfaces. The chrome form-language our GLB already speaks — as a <i>surface</i>, in contained panels.</p><div class="chips"><span class="chip ok">Apache-2.0 ✓</span><span class="chip ok">Pick — contained</span></div></figcaption></figure>
+      <figure class="card"><img src="assets/paper-chrome3.jpg" alt="Liquid metal ribbons reference"><figcaption><h3>Liquid ribbons — energy reference</h3><p>Flowing metallic ribbons = the “iridescent surface” feeling, achievable with Paper's metal/gradient shaders at low quality settings, paused offscreen.</p><div class="chips"><span class="chip ok">npm ✓</span></div></figcaption></figure>
+      <figure class="card"><img src="assets/chrome-3.jpg" alt="Blue chrome curves on dark background reference"><figcaption><h3>Blue chrome curves — form reference</h3><p>Dark ground + electric highlights: the palette discipline. (Its brighter cousin — turquoise/bronze daylight chrome — was rejected for palette; mood boards must show rejects too.)</p><div class="chips"><span class="chip warn">Reference only</span></div></figcaption></figure>
+    </div>
+    <p class="verdict" style="margin-top:18px"><b>Verdict — Paper, contained; ShaderGradient rejected.</b> ShaderGradient's soft color-wash fields are precisely the generic glowing-hero look we're refusing. Paper's liquid metal earns a <b>thin band</b> placement (Archive header rule / flagship edge), WebGL-light and offscreen-paused — the GLB stays the only “object”, the shader is just material.</p>
+  </section>
+
+  <!-- 6 MOTION PRIMITIVES -->
+  <section>
+    <div class="shead"><span class="no">06</span><h2>Motion Primitives</h2><span class="lic">MIT · ibelick · source inspected</div>
+    <div class="grid g2">
+      <div class="textcard"><h3>spinning-text — circular editorial badge</h3><p>Text on a circle path, rotating slowly. Around the hero spray ring it becomes furniture with a job: it <i>frames</i> the mark instead of decorating empty space.</p><div class="chips"><span class="chip ok">Pick</span></div></div>
+      <div class="textcard"><h3>spotlight — pointer-tracked card light</h3><p>A soft radial highlight follows the cursor inside a card. Refined version of “hover glow”: confined, follows intent. For template cards, replacing the current border flare language.</p><div class="chips"><span class="chip ok">Pick</span></div></div>
+      <div class="textcard"><h3>border-trail — travelling edge light</h3><p>A light segment travels the panel's border. On the StormBlade flagship it reads as current running the frame's edge — meaningful, on-brief, calm at slow speed.</p><div class="chips"><span class="chip ok">Pick</span></div></div>
+      <div class="textcard"><h3>text-scramble — assembling type</h3><p>Characters resolve into the word on view. Used once per section (kickers), never as a party trick. Dependencies of all picks: <code>motion/react</code> + <code>cn</code> — vendored as-is (MIT).</p><div class="chips"><span class="chip ok">Pick — sparingly</span></div></div>
+    </div>
+  </section>
+
+  <!-- 7 AWESOME MOTION GRAPHICS -->
+  <section>
+    <div class="shead"><span class="no">07</span><h2>Awesome Motion Graphics — equivalents inspected</h2><span class="lic">no canonical list found by that name</div>
+    <div class="grid g2">
+      <div class="textcard"><h3>murderszn/motion — generative shader studio (MIT)</h3><p>32 WebGL presets incl. a branching “electric” lightning shader and halftone fields. Tiny repo (★12), quality unverified at runtime; Opus's arcs already cover this role with a better hand-drawn feel.</p><div class="chips"><span class="chip warn">Inspected — superseded by Opus</span></div></div>
+      <div class="textcard"><h3>shader-effects-inc/shaders — WebGPU component engine (MIT)</h3><p>200+ nestable shader components via npm. Capable, but a second GPU engine beside R3F/Paper for effects we don't need; WebGPU-only support also thins the audience. Documented reject.</p><div class="chips"><span class="chip no">Reject — redundant engine</span></div></div>
+    </div>
+    <p class="verdict reject" style="margin-top:18px"><b>Verdict — nothing adopted from this shelf.</b> Searched GitHub for an “awesome motion graphics” list; none exists under that name. The nearest equivalents were inspected and honestly lose to the Opus/Paper picks above. The discovery still paid off: it surfaced the texture-overlay idea, already covered by our halftone/scratch/grain system.</p>
+  </section>
+
+  <!-- PROPOSED BUILD -->
+  <section>
+    <div class="shead"><span class="no">→</span><h2>If approved, the build looks like this</h2></div>
+    <div class="plan">
+      <h3>Placements (each asset with exactly one job)</h3>
+      <ul>
+        <li><b>Hero</b> — GLB mark unchanged as the art object; Opus-adapted arcs crawl slowly around its ring; spinning-text badge frames the halo; graffiti fields stay static behind type. Optional tsParticles dust confined to the halo.</li>
+        <li><b>StormBlade flagship</b> — border-trail current on the panel edge; arcs strike corner-to-corner on hover. Editorial type untouched.</li>
+        <li><b>Selected Works</b> — spotlight cards + existing live previews; staggered grid kept.</li>
+        <li><b>Archive</b> — Paper liquid-metal band under the headline; text-scramble kickers on view; graffiti dividers kept.</li>
+        <li><b>Everywhere</b> — reduced-motion honored; GLB file never modified; MIT/Apache attributions in-file.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Sources &amp; licenses: LottieFiles Simple License + help center · Rive ToS &amp; Community docs (CC BY 4.0) ·
+    Opus Motion Library (MIT, Govindu Sasanka) · tsParticles (MIT) · Paper shaders (Apache-2.0) &amp; ShaderGradient (MIT) ·
+    Motion Primitives (MIT, ibelick) · murderszn/motion (MIT) · shader-effects (MIT).
+    Delivery note: this sandbox can only reach github/npm/pypi — LottieFiles &amp; Rive CDNs verified unreachable (SSL 000);
+    everything picked above is deliverable from GitHub/npm or written in-repo from inspected MIT source.
+  </footer>
+</div>
+</body>
+</html>

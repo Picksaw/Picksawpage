@@ -1,7 +1,10 @@
+import { useState } from "react";
 import Reveal from "./Reveal";
 import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import { SITE_IMAGES } from "../config/siteImages";
 import { BoltField } from "./art/ElectricGraffiti";
+import ElectricArcs from "./art/ElectricArcs";
+import { BorderTrail } from "./mp/border-trail";
 
 /**
  * GamePromo — StormBlade flagship treatment.
@@ -20,6 +23,7 @@ interface GamePromoProps {
 }
 
 export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
+  const [hot, setHot] = useState(false);
   const hasLink = gameLink.trim().length > 0;
   const t = SITE_TEXTS[lang];
   const host = (() => {
@@ -33,7 +37,11 @@ export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
   return (
     <section className="relative" aria-label="Stormblade">
       <Reveal>
-        <div className="group glass-strong bolt-lit relative overflow-hidden rounded-[2rem] shadow-2xl shadow-black/50">
+        <div
+          className="group glass-strong bolt-lit relative overflow-hidden rounded-[2rem] shadow-2xl shadow-black/50"
+          onMouseEnter={() => setHot(true)}
+          onMouseLeave={() => setHot(false)}
+        >
           {/* fixed-brand electric wash (independent of atmosphere theme) */}
           <div
             aria-hidden
@@ -54,6 +62,29 @@ export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
           >
             STORMBLADE
           </span>
+
+          {/* current running the frame's edge (Motion Primitives) */}
+          <div className="border-trail-guard absolute inset-0">
+            <BorderTrail
+              size={64}
+              transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
+              className="rounded-full bg-cyan-200 shadow-[0_0_18px_4px_rgb(var(--pk-electric)/0.55)]"
+            />
+          </div>
+          {/* arcs jump the top edge on hover (Opus-adapted) */}
+          <ElectricArcs
+            mode="between"
+            viewBox="0 0 1200 540"
+            x1={64}
+            y1={30}
+            x2={460}
+            y2={30}
+            count={3}
+            holdMs={210}
+            seed={29}
+            opacity={hot ? 0.75 : 0}
+            className="pointer-events-none absolute inset-0 z-[5] h-full w-full"
+          />
 
           <div className="relative flex flex-col items-start gap-8 px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center lg:gap-12">
             {/* game icon in a framed plate — tilts a degree on hover */}

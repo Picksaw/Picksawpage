@@ -3,6 +3,9 @@ import Feed from "../components/Feed";
 import GamePromo from "../components/GamePromo";
 import Reveal from "../components/Reveal";
 import { BoltField, GraffitiDivider } from "../components/art/ElectricGraffiti";
+import LiquidBand from "../components/art/LiquidBand";
+import { TextScramble } from "../components/mp/text-scramble";
+import { useInView } from "../hooks/useInView";
 import { type Post } from "../types";
 
 interface FeedPageProps {
@@ -24,6 +27,7 @@ interface FeedPageProps {
  */
 export default function FeedPage({ lang, posts, isAdmin, onPostClick, onDeletePost, gameLink }: FeedPageProps) {
   const t = SITE_TEXTS[lang];
+  const { ref: headRef, inView: headInView } = useInView<HTMLElement>({ threshold: 0.2 });
 
   const counts = {
     total: posts.length,
@@ -35,7 +39,7 @@ export default function FeedPage({ lang, posts, isAdmin, onPostClick, onDeletePo
   return (
     <div className="relative overflow-hidden">
       {/* ── archive header ── */}
-      <section className="relative px-4 pb-14 pt-36 sm:px-6 sm:pt-40">
+      <section ref={headRef} className="relative px-4 pb-14 pt-36 sm:px-6 sm:pt-40">
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute start-[-8%] top-[-10%] h-[420px] w-[420px] rounded-full bg-pk-bolt/10 blur-[120px]" />
           <BoltField seed={41} className="absolute inset-0 h-full w-full opacity-[0.12]" />
@@ -45,7 +49,9 @@ export default function FeedPage({ lang, posts, isAdmin, onPostClick, onDeletePo
           <Reveal>
             <p className="editorial-eyebrow flex items-center gap-3">
               <span aria-hidden className="inline-block h-px w-10 bg-electric/70" />
-              {t.archiveKicker}
+              <TextScramble as="span" trigger={headInView} duration={0.7}>
+                {t.archiveKicker}
+              </TextScramble>
             </p>
           </Reveal>
           <Reveal delay={70}>
@@ -63,6 +69,11 @@ export default function FeedPage({ lang, posts, isAdmin, onPostClick, onDeletePo
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
               {t.feedSubtitle}
             </p>
+          </Reveal>
+
+          {/* iridescent liquid-metal surface band (Paper shaders) */}
+          <Reveal delay={170}>
+            <LiquidBand className="mt-10 h-16 overflow-hidden rounded-2xl border border-white/10 sm:h-20" />
           </Reveal>
 
           {/* catalogue counts — real numbers from the feed */}

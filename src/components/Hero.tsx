@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { motion } from "motion/react";
 import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import Logo3D from "./Logo3D";
 import MagneticButton from "./ui/MagneticButton";
-import { BoltField, SprayRing } from "./art/ElectricGraffiti";
+import { BoltField, BoltMark, SprayRing } from "./art/ElectricGraffiti";
+import ElectricArcs from "./art/ElectricArcs";
+import HaloDust from "./art/HaloDust";
+import { SpinningText } from "./mp/spinning-text";
 import { scrollToTarget } from "../lib/lenis";
 
 /**
@@ -64,6 +68,11 @@ const fadeUp = (play: boolean, delay: number) => ({
 
 export default function Hero({ lang, play = true }: { lang: Lang; play?: boolean }) {
   const t = SITE_TEXTS[lang];
+  const [reduced] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   return (
     <section
@@ -179,8 +188,52 @@ export default function Hero({ lang, play = true }: { lang: Lang; play?: boolean
                   "radial-gradient(circle, rgb(var(--pk-electric) / 0.16) 0%, rgb(var(--pk-bolt) / 0.08) 55%, transparent 72%)",
               }}
             />
+            {/* confined electric dust inside the halo (masked field) */}
+            <HaloDust className="pointer-events-none absolute inset-0" />
             <div className="absolute inset-0">
               <Logo3D fill forceCanvas />
+            </div>
+            {/* procedural arcs crawling around the ring (Opus-adapted) */}
+            <ElectricArcs
+              mode="around"
+              viewBox="0 0 400 400"
+              cx={200}
+              cy={200}
+              radius={150}
+              reach={56}
+              count={7}
+              holdMs={480}
+              seed={11}
+              opacity={play ? 0.55 : 0}
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
+            />
+            {/* spinning editorial badge, framing the mark */}
+            <div
+              aria-hidden
+              className="absolute -bottom-3 -end-3 z-20 h-24 w-24 text-slate-300/75 sm:-bottom-5 sm:-end-5 sm:h-28 sm:w-28"
+            >
+              {reduced ? (
+                <svg viewBox="0 0 100 100" className="h-full w-full">
+                  <defs>
+                    <path id="hero-badge-circle" d="M50,8 a42,42 0 1,1 -0.01,0" fill="none" />
+                  </defs>
+                  <text fontSize="8" letterSpacing="2.2" fill="currentColor">
+                    <textPath href="#hero-badge-circle">
+                      PICKSAV • CHROME • CURRENT • INK •
+                    </textPath>
+                  </text>
+                </svg>
+              ) : (
+                <SpinningText
+                  duration={44}
+                  fontSize={0.66}
+                  radius={8.4}
+                  className="h-full w-full font-semibold uppercase"
+                >
+                  PICKSAV • CHROME • CURRENT • INK • PICKSAV • CHROME •
+                </SpinningText>
+              )}
+              <BoltMark className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-electric" />
             </div>
           </div>
           <p

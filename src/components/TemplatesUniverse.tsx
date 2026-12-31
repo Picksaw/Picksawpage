@@ -7,6 +7,7 @@ import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 import TiltCard from "./ui/TiltCard";
 import ElectricBorder from "./ui/ElectricBorder";
+import { Spotlight } from "./mp/spotlight";
 import PreviewModal from "./PreviewModal";
 import { useSound } from "../audio/SoundProvider";
 import { cn } from "../utils/cn";
@@ -116,6 +117,11 @@ function TemplateCard({
         aria-label={`${item.name[lang] ?? item.name.en} — ${t.openLiveLabel}`}
         className="glass bolt-lit group relative block h-full w-full overflow-hidden rounded-3xl text-start shadow-2xl shadow-black/40"
       >
+        {/* pointer-tracked light (Motion Primitives) — confined, follows intent */}
+        <Spotlight
+          size={240}
+          className="from-electric/20 via-pk-bolt/10 to-transparent dark:from-electric/20 dark:via-pk-bolt/10 dark:to-transparent"
+        />
         <div className="relative aspect-[4/3] w-full overflow-hidden">
           <img
             src={TEMPLATE_IMAGE_MAP[item.imageKey] ?? `${import.meta.env.BASE_URL}images/${item.imageKey}.webp`}

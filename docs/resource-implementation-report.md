@@ -18,6 +18,19 @@ license verification live in `WEBSITE_UPGRADE.md`.
 | 8 | **Lenis** (MIT, in-stack) | Butter-smooth scroll spine | `src/App.tsx` (`lenis` setup), `src/lib/lenis.ts` | 1.15 s expo-out smooth wheel scrolling; route-change reset | Whole site |
 | 9 | **Original authored artwork** (in-repo, no external resource) | Hand-drawn lightning-graffiti SVG system: jagged strikes, seeded spray fields, ink splatter/drips, scratch hatching | `src/components/art/ElectricGraffiti.tsx` (`BoltField`, `GraffitiDivider`, `SprayRing`, `BoltMark`) | Deterministic spray-dot fields under the strokes; torn-stroke section dividers; sprayed halo ring behind the master logo | Hero background, logo halo, section transitions, StormBlade corner |
 
+## Phase 2 — visual-asset discovery additions (board-approved)
+
+Discovered and inspected at source level (see `visual-board/` for the
+comparison board the user approved before this build):
+
+| # | Resource (license) | What was selected | Implemented in | Animation / asset | Site section |
+|---|---|---|---|---|---|
+| 10 | **Opus Motion Library — `electric-arcs`** (MIT, Govindu Sasanka) | Midpoint-displacement bolt algorithm + seeded RNG, adapted from Remotion frames to a rAF clock; cyan/bolt palette; calmed hold cadence | `src/components/art/ElectricArcs.tsx` | `around` mode: sparse arcs crawl the hero logo ring (~480 ms holds); `between` mode: arcs jump the flagship panel's top edge on hover | Hero, StormBlade flagship |
+| 11 | **Paper Design shaders — `LiquidMetal`** (Apache-2.0) | Liquid-metal shader tuned silver-cyan with chromatic shift, speed 0.32, pixel-capped, offscreen-unmounted | `src/components/art/LiquidBand.tsx` | Contained iridescent chrome surface band under the Archive headline | Archive header |
+| 12 | **Motion Primitives** (MIT, ibelick) — vendored | `SpinningText`, `Spotlight`, `BorderTrail`, `TextScramble` (imports adapted only) | `src/components/mp/*.tsx` | Circular badge framing the hero mark; pointer spotlight on template cards; travelling edge light on the flagship; scramble-decoding kickers | Hero, Selected Works, flagship, Archive |
+| 13 | **tsParticles** (MIT) — `@tsparticles/react` + `slim` | One confined preset: 26 slow motes, no links/interactions, radial-mask clip inside the logo halo | `src/components/art/HaloDust.tsx` | Dust-in-a-spotlight field behind the GLB (reduced-motion: absent) | Hero logo halo |
+| — | **LottieFiles** (Simple License) / **Rive Community** (CC BY 4.0) | Inspected previews + licenses; CDNs unreachable from the sandbox (SSL 000 verified); stock bolt lotties judged too pictographic; Rive files are UI widgets | — (documented rejects on `visual-board/`) | — | — |
+
 ## Notes
 
 - **Master logo asset:** `public/PICKSAW_MASTER.glb` (RING / STAR /
