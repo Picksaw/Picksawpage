@@ -13,12 +13,21 @@
     Roboto, sans-serif;
   /* Persian — premium geometric companion */
   --font-fa: "Vazirmatn Variable", "Vazirmatn", "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  /* editorial serif accent (Instrument Serif, OFL) — italic display words,
+     pull-quotes and section-title flourishes; latin faces only, Persian
+     falls back through the fa stack */
+  --font-editorial: "Instrument Serif", "Sora Variable", Georgia, serif;
   /* atmosphere-driven colours — the triplets are swapped on
      <html data-theme="…"> by the theme store (see lib/themes.ts) */
   --color-storm-950: rgb(var(--page-bg));
   --color-storm-900: rgb(var(--page-bg));
   --color-electric: rgb(var(--accent));
   --color-electric-soft: rgb(var(--accent-soft));
+  /* fixed brand primitives (never theme-swapped) — flagship accents such as
+     StormBlade keep the electric identity in every atmosphere */
+  --color-pk-electric: rgb(var(--pk-electric));
+  --color-pk-bolt: rgb(var(--pk-bolt));
+  --color-pk-acid: rgb(var(--pk-acid));
 }
 
 /* ── global lightning variable (0..1) — driven by StormBackground ── */
@@ -28,6 +37,16 @@
   --accent-soft: 159 232 255;
   --page-bg: 6 8 15; /* night abyss behind the canvas */
   --scrim: 0; /* legibility scrim over bright daylight skies */
+
+  /* ── Picksaw brand primitives (fixed, three-layer tokens) ──────
+     primitive → semantic (--accent aliases above) → component.
+     Source of truth: docs/brand-guidelines.md */
+  --pk-electric: 0 229 255; /* #00E5FF — electric cyan */
+  --pk-bolt: 23 107 255; /* #176BFF — lightning blue */
+  --pk-acid: 185 255 68; /* acid green — sparing punctuation only */
+  --pk-ink: 6 8 15; /* deep black */
+  --pk-graphite: 13 18 28; /* raised graphite surface */
+  --pk-line: 255 255 255; /* hairlines ride alpha on this triplet */
 }
 
 /* ── atmosphere themes ───────────────────────────────────────────
@@ -359,6 +378,56 @@
   /* slow idle drift for stat cards (staggered via inline delay) */
   .idle-drift {
     animation: idle-drift var(--drift-duration, 9s) ease-in-out var(--drift-delay, 0s) infinite;
+  }
+
+  /* ── editorial voice ─────────────────────────────────────────
+     serif italic accent word inside a sans headline — the
+     magazine-meets-storm signature (never for body copy) */
+  .serif-accent {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* kicker / metadata row — the liner-notes voice */
+  .editorial-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgb(var(--accent));
+  }
+
+  /* poster-type ghost outline for oversized background words
+     (always aria-hidden decoration) */
+  .text-stroke-ghost {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.16);
+  }
+
+  /* halftone dot field, fading out at the edges — print/graffiti
+     texture without shipping an image */
+  .halftone {
+    background-image: radial-gradient(
+      circle,
+      rgb(var(--accent) / 0.22) 1px,
+      transparent 1.5px
+    );
+    background-size: 10px 10px;
+  }
+  .halftone-fade {
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 30%, transparent 75%);
+  }
+
+  /* scratched-ink hatch — a few diagonal hairlines, used sparingly */
+  .scratch-hatch {
+    background-image: repeating-linear-gradient(
+      -55deg,
+      rgb(255 255 255 / 0.05) 0 1px,
+      transparent 1px 7px
+    );
   }
 }
 
