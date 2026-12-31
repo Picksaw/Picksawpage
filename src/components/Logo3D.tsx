@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import { RoomEnvironment } from "three-stdlib";
 import * as THREE from "three";
 import { onLightning } from "../lib/stormEvents";
-import { makePGeometry } from "../lib/pGeometry";
 import { hasWebGL } from "../lib/webgl";
 import { getStorm, setDevMode } from "../lib/stormStore";
 import { registerPerfGl } from "../lib/perfProbe";
@@ -10,33 +11,95 @@ import { getTheme } from "../lib/themeStore";
 import { THEMES, createLiveTheme, easeTheme, type ThemeParams } from "../lib/themes";
 
 /**
- * Logo3D — the Picksaw "P" as a floating metallic object.
+ * Logo3D — the Picksaw master logo (public/PICKSAW_MASTER.glb) as a
+ * floating metallic object.
+ * • renders the ORIGINAL GLB directly — its three nodes (PICKSAW_RING,
+ *   PICKSAW_STAR, PICKSAW_CHEVRON), geometry and authored PBR material
+ *   are preserved untouched. No placeholder geometry, no material
+ *   overrides; the master asset on disk is never modified at runtime.
  * • rotates 3–5° toward the cursor (never spins)
- * • metallic reflections from three colored lights (no HDR fetch — fully offline)
- * • lightning strikes spike the cyan rim + spark emissive
+ * • metallic reflections from three colored lights + a procedural
+ *   studio environment (RoomEnvironment via PMREM — generated locally,
+ *   no HDR fetch, fully offline). Lights/env are scene lighting only;
+ *   they never alter the asset's material.
+ * • lightning strikes spike the cyan rim light
  * • gentle idle float
  * • 5 quick clicks → developer mode (hidden detail)
  *
  * size prop scales the container; the canvas renders on demand when
  * offscreen and stops entirely for reduced-motion users (single frame).
+ *
+ * While the 66 MB master streams in (or if loading fails), the flat
+ * SVG glyph shows underneath — the brand mark is never blank.
  */
 
-function PShape({ boltRef, geometry }: { boltRef: React.RefObject<number>; geometry: THREE.BufferGeometry }) {
+/** Original master asset in public/ — served verbatim, never converted. */
+const MASTER_LOGO_URL = import.meta.env.BASE_URL + "PICKSAW_MASTER.glb";
+/** Framing height in world units — matches the mark this replaced. */
+const LOGO_HEIGHT = 2.1;
+
+/** Swallow GLB load/parse errors: the SVG glyph behind the canvas stays
+ *  up and the page carries on (a logo must never take the site down). */
+class LogoModelBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function MasterLogo({
+  boltRef,
+  onReady,
+}: {
+  boltRef: React.RefObject<number>;
+  onReady: () => void;
+}) {
+  const { scene: master } = useGLTF(MASTER_LOGO_URL);
+  const { gl, scene: canvasScene, invalidate } = useThree();
   const group = useRef<THREE.Group>(null);
-  const bodyMat = useRef<THREE.MeshStandardMaterial>(null);
-  const spark = useRef<THREE.MeshStandardMaterial>(null);
   const flashLight = useRef<THREE.PointLight>(null);
   const accentLight = useRef<THREE.PointLight>(null);
   const keyLight = useRef<THREE.DirectionalLight>(null);
   const backLight = useRef<THREE.PointLight>(null);
   const live = useRef<ThemeParams>(createLiveTheme(getTheme()));
   const accentC = useRef(new THREE.Color());
-  const softC = useRef(new THREE.Color());
   const keyC = useRef(new THREE.Color());
   const deepC = useRef(new THREE.Color());
-  const bodyC = useRef(new THREE.Color());
-  // storm's cold steel — the body metal warms toward the atmosphere tint
-  const STEEL: [number, number, number] = [217, 230, 245];
+
+  // One clone per mount: header + hero can render the logo at the same
+  // time (an Object3D can only live in one parent), while the clone
+  // shares the master's geometry/materials — the cached master scene
+  // itself is never transformed or mutated.
+  const clone = useMemo(() => master.clone(), [master]);
+
+  // Center + fit from the asset's own bounding box (measured, not
+  // hard-coded): the GLB's origin sits at the mark's bottom edge.
+  const fit = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(master);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const scale = LOGO_HEIGHT / Math.max(size.x, size.y);
+    return { center, scale };
+  }, [master]);
+
+  // Procedural studio reflections so the authored metallic PBR reads
+  // as metal (a metal with no envmap is near-black under lights alone).
+  // Scene lighting only — the material's maps/values stay as authored.
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(RoomEnvironment(), 0.04).texture;
+    canvasScene.environment = env;
+    onReady();
+    invalidate(); // frameloop="demand" (reduced motion) still gets its frame
+    return () => {
+      canvasScene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, canvasScene, invalidate, onReady]);
 
   // pointer target (normalized -1..1), eased in useFrame
   const target = useRef({ x: 0, y: 0 });
@@ -65,20 +128,15 @@ function PShape({ boltRef, geometry }: { boltRef: React.RefObject<number>; geome
     // idle float + slight stance
     g.position.y = Math.sin(t * 0.9) * 0.05;
 
-    // Atmosphere retint — body metal, all three lights and the spark
-    // follow the weather (cold steel/cyan by night, warm golds at dawn,
-    // burnt orange/rose at dusk). The lightning flash stays cyan.
+    // Atmosphere retint applies to the LIGHTS only (cold cyan by
+    // night, warm golds at dawn, burnt orange/rose at dusk) — the
+    // master's authored material is never touched. The lightning
+    // flash stays cyan.
     const tp = easeTheme(live.current, THEMES[getTheme()], Math.min(delta, 0.25));
     accentC.current.setRGB(
       tp.accent[0] / 255,
       tp.accent[1] / 255,
       tp.accent[2] / 255,
-      THREE.SRGBColorSpace,
-    );
-    softC.current.setRGB(
-      tp.holoBright[0] / 255,
-      tp.holoBright[1] / 255,
-      tp.holoBright[2] / 255,
       THREE.SRGBColorSpace,
     );
     keyC.current.setRGB(
@@ -93,31 +151,14 @@ function PShape({ boltRef, geometry }: { boltRef: React.RefObject<number>; geome
       tp.holoDeep[2] / 255,
       THREE.SRGBColorSpace,
     );
-    // pearl-tinted steel: 45% of the way from cool silver to holoBright
-    bodyC.current.setRGB(
-      (STEEL[0] + (tp.holoBright[0] - STEEL[0]) * 0.45) / 255,
-      (STEEL[1] + (tp.holoBright[1] - STEEL[1]) * 0.45) / 255,
-      (STEEL[2] + (tp.holoBright[2] - STEEL[2]) * 0.45) / 255,
-      THREE.SRGBColorSpace,
-    );
-    if (bodyMat.current) bodyMat.current.color.copy(bodyC.current);
-    if (spark.current) {
-      spark.current.emissive.copy(accentC.current);
-      spark.current.color.copy(softC.current);
-    }
     if (accentLight.current) accentLight.current.color.copy(accentC.current);
     if (keyLight.current) keyLight.current.color.copy(keyC.current);
     if (backLight.current) backLight.current.color.copy(deepC.current);
 
-    // lightning decay → spark + light flare
+    // lightning decay → rim-light flare over the mark
     boltRef.current = Math.max(0, boltRef.current - delta * 2.4);
-    const b = boltRef.current;
-    if (spark.current) {
-      const pulse = 0.9 + Math.sin(t * 2.2) * 0.25;
-      spark.current.emissiveIntensity = pulse * (1.2 + b * 5);
-    }
     if (flashLight.current) {
-      flashLight.current.intensity = 6 + b * 60;
+      flashLight.current.intensity = 6 + boltRef.current * 60;
     }
   });
 
@@ -128,21 +169,14 @@ function PShape({ boltRef, geometry }: { boltRef: React.RefObject<number>; geome
       <directionalLight ref={keyLight} position={[-3, 4, 3]} intensity={1.5} color="#eaf6ff" />
       <pointLight ref={backLight} position={[-2, -2, -2]} intensity={10} color="#2a6cff" />
 
-      <mesh geometry={geometry}>
-        <meshStandardMaterial ref={bodyMat} color="#d9e6f5" metalness={0.92} roughness={0.24} />
-      </mesh>
-
-      {/* spark core floating in the bowl's counter */}
-      <mesh position={[-0.31, 0.48, 0.42]}>
-        <sphereGeometry args={[0.075, 20, 20]} />
-        <meshStandardMaterial
-          ref={spark}
-          color="#bff1ff"
-          emissive="#4fd8ff"
-          emissiveIntensity={1.4}
-          toneMapped={false}
-        />
-      </mesh>
+      {/* the master logo itself — original scene, original transforms,
+          original Material.004; only the fit group around it centers
+          and scales it into frame */}
+      <group scale={fit.scale}>
+        <group position={[-fit.center.x, -fit.center.y, -fit.center.z]}>
+          <primitive object={clone} />
+        </group>
+      </group>
 
       {/* lightning flash light */}
       <pointLight ref={flashLight} position={[1.4, 0.6, 1.8]} intensity={6} color="#9fe8ff" distance={9} />
@@ -186,8 +220,10 @@ interface Logo3DProps {
 
 export default function Logo3D({ size = 64, className, fill = false }: Logo3DProps) {
   const boltRef = useRef(0);
-  // one shared geometry — the extruded letter, ~2.1 world units tall
-  const geometry = useMemo(() => makePGeometry(2.1 / 96), []);
+  // flips once the master GLB is in (env lit + ready to draw); until
+  // then the SVG glyph underneath carries the brand mark
+  const [logoReady, setLogoReady] = useState(false);
+  const handleLogoReady = useCallback(() => setLogoReady(true), []);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [reduced] = useState(
@@ -242,12 +278,19 @@ export default function Logo3D({ size = 64, className, fill = false }: Logo3DPro
   return (
     <div
       ref={wrapRef}
-      className={className}
+      className={`relative ${className ?? ""}`}
       style={fill ? { width: "100%", height: "100%" } : { width: size, height: size }}
       onClick={handleClick}
       role="img"
       aria-label="Picksaw logo"
     >
+      {/* loading/error glyph — visible until the master GLB draws,
+          and forever if the load fails (boundary above the canvas) */}
+      {!logoReady && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
+          <LogoFallback size={Math.round((fill ? 200 : size) * 0.7)} />
+        </div>
+      )}
       <Canvas
         // retina-sharp edges at negligible cost for a 34-42px canvas
         dpr={[1, 2]}
@@ -259,7 +302,11 @@ export default function Logo3D({ size = 64, className, fill = false }: Logo3DPro
         style={{ background: "transparent" }}
         onCreated={(state) => registerPerfGl("logo", state.gl)}
       >
-        <PShape boltRef={boltRef} geometry={geometry} />
+        <Suspense fallback={null}>
+          <LogoModelBoundary>
+            <MasterLogo boltRef={boltRef} onReady={handleLogoReady} />
+          </LogoModelBoundary>
+        </Suspense>
       </Canvas>
     </div>
   );

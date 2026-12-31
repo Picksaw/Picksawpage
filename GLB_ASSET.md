@@ -45,31 +45,34 @@ and transform. Prints the file's SHA-256 for provenance. Exit `0`
 only if the structure is valid **and** all three nodes are present
 **and** the size is within ±15% of 65 MB.
 
-## Status in the Arena sandbox (2026-12-31)
+## Status
 
-The download could **not** be completed inside the sandbox: outbound
-traffic there is allowlisted to `github.com`, `codeload.github.com`,
-`api.github.com`, `registry.npmjs.org`, `pypi.org`, and
-`files.pythonhosted.org` only. Every attempt to reach Drive —
-`drive.google.com`, `drive.usercontent.google.com`, `docs.google.com`,
-over both HTTPS (TLS reset, `curl` exit 35 / `ECONNRESET`, 0 bytes) and
-HTTP (empty reply) — was blocked, while `api.github.com` answered
-normally (HTTP 200) as a control. The external `fetch_page` tool also
-rejects the binary (HTTP 422).
-
-So: 0 bytes were received and **no asset exists in the repo yet** —
-nothing was converted and no source asset was touched. To finish,
-either run `npm run download:picksaw-glb` on a normal network, or
-drop the downloaded file at `public/<original-name>.glb` (or attach it
-here), then run the verify command above and record the printed
-SHA-256 below.
+The Arena sandbox could not reach Google Drive directly (its egress
+allowlist covers only github/npm/pypi hosts; Drive connections were
+TLS-reset with 0 bytes), so the file was delivered into this branch
+directly. It now lives at **`public/PICKSAW_MASTER.glb`** (commit
+`0a36f64`) and has been re-verified in-repo:
 
 | | |
 |---|---|
-| Downloaded file (original name) | _pending_ |
-| Size | _pending (≈65 MB expected)_ |
-| SHA-256 | _pending_ |
-| `PICKSAW_RING` / `PICKSAW_STAR` / `PICKSAW_CHEVRON` | _pending verification_ |
+| File | `public/PICKSAW_MASTER.glb` |
+| Size | 66,056,464 bytes (66.06 MB) |
+| SHA-256 | `fd58a6e3a1882910c838f4f9f79c34275f34fe299880c9623f6553ff13a8993d` |
+| Format | glTF 2.0 (generator: Khronos glTF Blender I/O v1.6.16), 1 scene |
+| Nodes | `PICKSAW_RING` (mesh 0), `PICKSAW_STAR` (mesh 1), `PICKSAW_CHEVRON` (mesh 2) — all present ✓ |
+| Material | `Material.004` (shared by all three meshes; baseColor + metallicRoughness + normal textures, double-sided) |
+| Geometry | 1,044,165 vertices total; combined bounds ≈1.197 × 1.199 × 0.152, facing +Z |
+
+**Integration:** `src/components/Logo3D.tsx` loads this file directly
+with drei's `useGLTF`, clones the scene per mount (the cached master
+is never mutated), and centers/scales it from its own bounding box.
+Geometry and materials are rendered exactly as authored — the only
+additions are scene lighting (theme lights + a procedural
+RoomEnvironment PMREM, no fetch). The file on disk must not be
+modified; re-check its SHA-256 above after any change. To re-download
+the source from Drive on a normal network, use
+`npm run download:picksaw-glb` (see above) — it will refuse to
+overwrite the existing asset unless `--force` is passed.
 
 The verifier itself is tested: it parses all nine GLBs already in
 `public/` and correctly passes/fails synthetic fixtures with/without
