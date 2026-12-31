@@ -5,6 +5,8 @@ import { likePostApi } from "../api/posts";
 interface PostCardProps {
   post: Post;
   isAdmin: boolean;
+  /** editorial index within the feed grid (decorative) */
+  index?: number;
   onClick: () => void;
   onDelete: (id: string) => void | Promise<void>;
 }
@@ -13,7 +15,7 @@ interface PostCardProps {
 // device/browser while the count itself is server-truth (shared everywhere).
 const likedStorageKey = (id: string) => `picksaw:liked:${id}`;
 
-export default function PostCard({ post, isAdmin, onClick, onDelete }: PostCardProps) {
+export default function PostCard({ post, isAdmin, index, onClick, onDelete }: PostCardProps) {
   const [liked, setLiked] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(likedStorageKey(post.id)) === "1";
@@ -96,9 +98,23 @@ export default function PostCard({ post, isAdmin, onClick, onDelete }: PostCardP
     }
   };
 
+  // Keyboard parity: Enter/Space on the card itself (not on nested
+  // buttons, which handle their own keys) opens the post.
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <article
       onClick={onClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      role="button"
+      aria-label={post.title}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       // Perf: no backdrop-blur on a scrolling card — every phone re-blurs
@@ -127,10 +143,13 @@ export default function PostCard({ post, isAdmin, onClick, onDelete }: PostCardP
 
         {/* MUSIC — pure synth waveform, no images */}
         {hasMedia && post.type === "music" && (
-          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-950">
-            {/* ambient glow orbs */}
+          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-slate-900 via-slate-950 to-slate-950">
+            {/* ambient glow orbs — brand electric + lightning blue */}
             <div className="absolute -left-6 top-8 h-28 w-28 rounded-full bg-cyan-500/20 blur-3xl transition-all duration-700 group-hover:bg-cyan-400/30" />
-            <div className="absolute -right-6 bottom-16 h-28 w-28 rounded-full bg-purple-500/20 blur-3xl transition-all duration-700 group-hover:bg-purple-400/30" />
+            <div
+              className="absolute -right-6 bottom-16 h-28 w-28 rounded-full blur-3xl transition-all duration-700"
+              style={{ background: "rgb(var(--pk-bolt) / 0.22)" }}
+            />
 
             {/* faint horizontal grid lines */}
             <div className="absolute inset-0 flex flex-col justify-center gap-4 opacity-[0.04]">
@@ -266,8 +285,15 @@ export default function PostCard({ post, isAdmin, onClick, onDelete }: PostCardP
           )}
         </button>
 
-        <div className="text-[10px] text-slate-500 opacity-0 transition-opacity group-hover:opacity-100">
-          Tap to open
+        <div className="flex items-center gap-2">
+          {index !== undefined && (
+            <span aria-hidden className="text-[10px] tabular-nums tracking-[0.2em] text-slate-600">
+              № {String(index + 1).padStart(2, "0")}
+            </span>
+          )}
+          <span className="text-[10px] text-slate-500 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            Tap to open
+          </span>
         </div>
       </div>
     </article>

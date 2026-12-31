@@ -2,6 +2,17 @@ import Reveal from "./Reveal";
 import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import { SITE_IMAGES } from "../config/siteImages";
 
+/**
+ * GamePromo — StormBlade flagship treatment.
+ *
+ * Editorial composition in fixed brand electric (cyan `#00E5FF` →
+ * lightning `#176BFF`, never theme-retinted and never the old
+ * indigo/purple gradient): numbered eyebrow, oversized mixed-type
+ * title (sans black + serif italic), halftone/scratch print textures,
+ * the real game icon, and one unambiguous Play action to the real
+ * game URL. No invented genre/feature claims — copy stays factual.
+ */
+
 interface GamePromoProps {
   gameLink: string;
   lang?: Lang;
@@ -10,72 +21,113 @@ interface GamePromoProps {
 export default function GamePromo({ gameLink, lang = "en" }: GamePromoProps) {
   const hasLink = gameLink.trim().length > 0;
   const t = SITE_TEXTS[lang];
+  const host = (() => {
+    try {
+      return new URL(gameLink).hostname;
+    } catch {
+      return "picksaw.ir";
+    }
+  })();
 
   return (
-    <section className="relative">
-      <div className="mx-auto max-w-3xl">
-        <Reveal>
-          <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-slate-950 via-indigo-950/50 to-slate-950 p-1 shadow-2xl shadow-indigo-500/10 transition-all duration-500 hover:border-indigo-400/30 hover:shadow-indigo-500/20">
-            {/* Background glow effects */}
-            <div className="absolute inset-0 opacity-30">
-              <div className="absolute left-1/4 top-0 h-40 w-40 rounded-full bg-cyan-500/20 blur-[80px] transition-all duration-700 group-hover:bg-cyan-400/30" />
-              <div className="absolute bottom-0 right-1/4 h-40 w-40 rounded-full bg-purple-500/20 blur-[80px] transition-all duration-700 group-hover:bg-purple-400/30" />
-            </div>
+    <section className="relative" aria-label="Stormblade">
+      <Reveal>
+        <div className="group glass-strong bolt-lit relative overflow-hidden rounded-[2rem] shadow-2xl shadow-black/50">
+          {/* fixed-brand electric wash (independent of atmosphere theme) */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 60% 90% at 12% 20%, rgb(var(--pk-electric) / 0.10), transparent 55%), radial-gradient(ellipse 50% 80% at 95% 90%, rgb(var(--pk-bolt) / 0.12), transparent 55%)",
+            }}
+          />
+          <div aria-hidden className="halftone halftone-fade pointer-events-none absolute -top-16 end-0 h-64 w-64 opacity-70" />
+          <div aria-hidden className="scratch-hatch pointer-events-none absolute inset-x-0 bottom-0 h-10 opacity-60" />
 
-            <div className="relative flex flex-col items-center gap-6 rounded-[22px] bg-gradient-to-br from-slate-900/90 via-slate-950/95 to-slate-900/90 px-6 py-6 sm:flex-row sm:px-8 sm:py-8">
-              {/* Game icon */}
-              <div className="relative shrink-0">
-                <div className="absolute inset-0 -m-2 animate-pulse-slow rounded-full bg-cyan-400/15 blur-xl" />
-
-                <img
-                  src={SITE_IMAGES.gameIcon}
-                  alt="Stormblade"
-                  className="relative h-20 w-20 rounded-full border-2 border-cyan-400/30 object-cover shadow-[0_0_30px_rgba(34,211,238,0.25)] sm:h-24 sm:w-24"
-                  draggable={false}
-                />
-              </div>
-
-              {/* Text */}
-              <div className="flex flex-1 flex-col items-center text-center sm:items-start sm:text-left">
-                <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.25em] text-cyan-400/80">
-                  {lang === "fa" ? "بازی ویژه" : "Featured Game"}
-                </p>
-
-                <h3 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-                  Storm<span className="text-cyan-300">blade</span>
-                </h3>
-              </div>
-
-              {/* Play button */}
-              <a
-                href={hasLink ? gameLink : undefined}
-                target={hasLink ? "_blank" : undefined}
-                rel={hasLink ? "noopener noreferrer" : undefined}
-                onClick={(e) => {
-                  if (!hasLink) {
-                    e.preventDefault();
-                  }
-                }}
-                className={`group/btn relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl px-7 py-3.5 text-sm font-bold shadow-lg transition-all duration-300 ${
-                  hasLink
-                    ? "bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 shadow-cyan-500/30 hover:scale-[1.04] hover:from-cyan-300 hover:to-sky-400 hover:shadow-cyan-400/40"
-                    : "cursor-not-allowed bg-white/10 text-slate-500"
-                }`}
+          <div className="relative flex flex-col items-start gap-8 px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-center lg:gap-12">
+            {/* game icon in a framed plate */}
+            <div className="relative shrink-0">
+              <div
+                aria-hidden
+                className="absolute inset-0 -m-3 rounded-[2rem] blur-2xl transition-opacity duration-700 group-hover:opacity-100"
+                style={{ background: "rgb(var(--pk-electric) / 0.18)", opacity: 0.6 }}
+              />
+              <img
+                src={SITE_IMAGES.gameIcon}
+                alt="Stormblade"
+                className="relative h-24 w-24 rounded-3xl border border-white/15 object-cover shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:h-36 sm:w-36"
+                draggable={false}
+              />
+              <span
+                aria-hidden
+                className="absolute -bottom-2 -end-2 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.22em] text-white/80 backdrop-blur-sm"
               >
-                <svg
-                  className="h-5 w-5 transition-transform duration-300 group-hover/btn:scale-110"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-
-                {t.playButton || (lang === "fa" ? "بازی کنید" : "Play Now")}
-              </a>
+                № 001
+              </span>
             </div>
+
+            {/* title block */}
+            <div className="min-w-0 flex-1 text-start">
+              <p className="editorial-eyebrow flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>{t.stormbladeKicker}</span>
+                <span aria-hidden className="text-slate-600">/</span>
+                <span dir="ltr" className="normal-case tracking-normal text-slate-400">
+                  {host}
+                </span>
+              </p>
+              <h3 className="mt-3 text-4xl font-black leading-none tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Storm
+                <span
+                  className="serif-accent ps-1 font-normal"
+                  style={{ color: "rgb(var(--pk-electric))" }}
+                >
+                  blade
+                </span>
+              </h3>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400 sm:text-base">
+                {lang === "fa"
+                  ? "بازی برگزیدهٔ پیکساو — از همین‌جا مستقیم بازی کنید."
+                  : "Picksaw's featured game — play it right from here."}
+              </p>
+            </div>
+
+            {/* play action */}
+            <a
+              href={hasLink ? gameLink : undefined}
+              target={hasLink ? "_blank" : undefined}
+              rel={hasLink ? "noopener noreferrer" : undefined}
+              onClick={(e) => {
+                if (!hasLink) e.preventDefault();
+              }}
+              aria-disabled={!hasLink || undefined}
+              className={`group/btn relative inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-2xl px-7 py-3.5 text-sm font-black tracking-wide transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                hasLink
+                  ? "text-slate-950 shadow-[0_10px_36px_rgb(var(--pk-electric)/0.35)] hover:scale-[1.04] hover:shadow-[0_14px_44px_rgb(var(--pk-electric)/0.5)]"
+                  : "cursor-not-allowed bg-white/10 text-slate-500"
+              }`}
+              style={
+                hasLink
+                  ? {
+                      background:
+                        "linear-gradient(100deg, rgb(var(--pk-electric)), rgb(var(--pk-bolt)))",
+                    }
+                  : undefined
+              }
+            >
+              <svg
+                className="h-4 w-4 transition-transform duration-300 group-hover/btn:scale-125"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              {t.playButton || (lang === "fa" ? "بازی کنید" : "Play Now")}
+            </a>
           </div>
-        </Reveal>
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

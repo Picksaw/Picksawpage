@@ -37,9 +37,9 @@ export default function FeedPage({ lang, posts, isAdmin, onPostClick, onDeletePo
         </Reveal>
       </section>
 
-      {/* Game promo */}
+      {/* Game promo — StormBlade flagship */}
       <section className="relative px-4 sm:px-6">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-5xl">
           <GamePromo gameLink={gameLink} lang={lang} />
         </div>
       </section>

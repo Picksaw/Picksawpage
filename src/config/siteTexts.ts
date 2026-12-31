@@ -6,9 +6,10 @@ export type Lang = "en" | "fa";
 export const SITE_TEXTS: Record<Lang, Record<string, string>> = {
   en: {
     siteName: "Picksaw",
-    siteSubtitle: "Website Templates",
-    heroTitle: "Website Templates",
-    heroSubtitle: "Beautiful, ready-to-use templates for creators, businesses, and agencies.",
+    siteSubtitle: "Creative identity — web, 3D, games & sound",
+    heroTitle: "Websites, worlds & sound",
+    heroSubtitle:
+      "Picksaw is the creative identity of Amirehsan Ashoori — cinematic websites, 3D worlds, a featured game, music and experiments, built as one connected storm.",
     heroCta: "Browse Templates",
     feedLinkLabel: "Feed",
     feedPageTitle: "The Feed & Game",
@@ -25,6 +26,7 @@ export const SITE_TEXTS: Record<Lang, Record<string, string>> = {
     footerCredit: "© {year} PICKSAW · Amirehsan Ashoori (امیراحسان عاشوری)",
     footerTagline: "Rain intensifies as you scroll",
     playButton: "Play Now",
+    stormbladeKicker: "Featured game",
     exploreButton: "Explore",
     skipLink: "Skip to content",
     // Floating dock / contact + sound
@@ -93,9 +95,10 @@ export const SITE_TEXTS: Record<Lang, Record<string, string>> = {
   },
   fa: {
     siteName: "پیکساو",
-    siteSubtitle: "قالب‌های وب‌سایت",
-    heroTitle: "قالب‌های وب‌سایت",
-    heroSubtitle: "قالب‌های زیبا و آماده برای خالقان، کسب‌وکارها و آژانس‌ها.",
+    siteSubtitle: "هویت خلاق — وب، سه‌بعدی، بازی و صدا",
+    heroTitle: "وب‌سایت، جهان و صدا",
+    heroSubtitle:
+      "پیکساو هویت خلاق امیراحسان عاشوری است؛ وب‌سایت‌های سینمایی، جهان‌های سه‌بعدی، یک بازی برگزیده، موسیقی و آزمایش‌ها — همه به‌عنوان یک طوفان به‌هم‌پیوسته.",
     heroCta: "مشاهده قالب‌ها",
     feedLinkLabel: "فید",
     feedPageTitle: "فید و بازی",
@@ -112,6 +115,7 @@ export const SITE_TEXTS: Record<Lang, Record<string, string>> = {
     footerCredit: "© {year} پیکساو · طراحی و توسعه توسط امیراحسان عاشوری",
     footerTagline: "باران با اسکرول شدیدتر می‌شود",
     playButton: "بازی کنید",
+    stormbladeKicker: "بازی برگزیده",
     exploreButton: "کاوش",
     skipLink: "پرش به محتوا",
     contactHub: "ارتباط با استودیو",

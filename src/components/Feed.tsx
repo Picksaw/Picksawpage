@@ -34,6 +34,9 @@ export default function Feed({ posts, isAdmin, lang = "en", onPostClick, onDelet
   const filtered =
     active === "All" ? posts : posts.filter((p) => p.type === filterTypeMap[active]);
 
+  const countFor = (f: Filter) =>
+    f === "All" ? posts.length : posts.filter((p) => p.type === filterTypeMap[f]).length;
+
   return (
     <section className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -53,19 +56,27 @@ export default function Feed({ posts, isAdmin, lang = "en", onPostClick, onDelet
           </div>
 
           <Reveal delay={100}>
-            <div className="flex gap-1.5 rounded-2xl border border-white/10 bg-white/5 p-1 backdrop-blur-md">
+            <div
+              className="flex gap-1.5 rounded-2xl border border-white/10 bg-white/5 p-1 backdrop-blur-md"
+              role="group"
+              aria-label={lang === "fa" ? "فیلتر محتوا" : "Filter feed by media type"}
+            >
               {filters.map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setActive(f)}
+                  aria-pressed={active === f}
                   className={`rounded-xl px-4 py-2 text-sm font-medium transition-all duration-300 ${
                     active === f
-                      ? "bg-cyan-400/20 text-cyan-200 shadow-lg shadow-cyan-500/10"
-                      : "text-slate-400 hover:text-white hover:bg-white/5"
+                      ? "border border-cyan-300/30 bg-cyan-400/20 text-cyan-100 shadow-lg shadow-cyan-500/10"
+                      : "border border-transparent text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
                   {filterLabels[f][lang] || filterLabels[f].en}
+                  <span aria-hidden className="ms-1.5 text-[10px] tabular-nums opacity-60">
+                    {countFor(f)}
+                  </span>
                 </button>
               ))}
             </div>
@@ -92,6 +103,7 @@ export default function Feed({ posts, isAdmin, lang = "en", onPostClick, onDelet
                 <PostCard
                   post={post}
                   isAdmin={isAdmin}
+                  index={i}
                   onClick={() => onPostClick(post)}
                   onDelete={onDeletePost}
                 />

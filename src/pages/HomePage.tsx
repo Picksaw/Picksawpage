@@ -5,6 +5,9 @@ import Journey from "../components/journey/Journey";
 import Logo3D from "../components/Logo3D";
 import MagneticButton from "../components/ui/MagneticButton";
 import TemplatesUniverse from "../components/TemplatesUniverse";
+import Disciplines from "../components/Disciplines";
+import GamePromo from "../components/GamePromo";
+import { GAME_LINK } from "../config/siteLinks";
 import TrustStats from "../components/TrustStats";
 import ProcessTimeline from "../components/ProcessTimeline";
 import ContactSection from "../components/ContactSection";
@@ -18,8 +21,10 @@ interface HomePageProps {
   introDone: boolean;
 }
 
-/** Word-by-word cinematic reveal — never character-by-character. */
-function KineticTitle({ text, delay = 0 }: { text: string; delay?: number }) {
+/** Word-by-word cinematic reveal — never character-by-character.
+ *  `accentLastWord` sets the final word in editorial serif italic
+ *  (latin only — Persian relies on Vazirmatn for its own contrast). */
+function KineticTitle({ text, delay = 0, accentLastWord = false }: { text: string; delay?: number; accentLastWord?: boolean }) {
   const words = text.split(" ");
   return (
     <span className="inline-block">
@@ -29,7 +34,7 @@ function KineticTitle({ text, delay = 0 }: { text: string; delay?: number }) {
           className="inline-block overflow-hidden pb-1 align-bottom"
         >
           <motion.span
-            className="inline-block"
+            className={`inline-block${accentLastWord && i === words.length - 1 ? " serif-accent font-normal" : ""}`}
             initial={{ y: "110%", opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{
@@ -106,7 +111,7 @@ export default function HomePage({ lang, introDone = true }: HomePageProps) {
               </motion.div>
 
               <h1 className="bolt-text mx-auto max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-6xl md:text-7xl lg:mx-0">
-                <KineticTitle text={t.heroTitle} delay={0.25} />
+                <KineticTitle text={t.heroTitle} delay={0.25} accentLastWord={lang === "en"} />
               </h1>
 
               <motion.p
@@ -176,10 +181,17 @@ export default function HomePage({ lang, introDone = true }: HomePageProps) {
         </section>
       )}
 
-      {/* Journey is now the entire website */}
+      {/* Journey is now the entire website on capable browsers; the
+          classic 2D flow below is the no-WebGL / reduced-motion site */}
       {!journey && (
         <>
           <TemplatesUniverse lang={lang} />
+          <div className="relative px-4 pb-4 sm:px-6">
+            <div className="mx-auto max-w-5xl">
+              <GamePromo gameLink={GAME_LINK} lang={lang} />
+            </div>
+          </div>
+          <Disciplines lang={lang} />
           <TrustStats lang={lang} />
           <ProcessTimeline lang={lang} />
           <ContactSection lang={lang} />

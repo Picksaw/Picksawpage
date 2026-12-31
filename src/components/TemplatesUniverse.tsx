@@ -4,6 +4,7 @@ import { SITE_TEXTS, type Lang } from "../config/siteTexts";
 import { TEMPLATES, type TemplateItem } from "../config/templatesConfig";
 import { TEMPLATE_IMAGE_MAP } from "../config/templateImages";
 import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
 import TiltCard from "./ui/TiltCard";
 import ElectricBorder from "./ui/ElectricBorder";
 import PreviewModal from "./PreviewModal";
@@ -23,6 +24,15 @@ function domainOf(url: string) {
     return new URL(url).hostname;
   } catch {
     return url;
+  }
+}
+
+/** Display address for local template routes ("/verda/" → "picksaw.ir/verda"). */
+function displayUrl(url: string) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return `picksaw.ir/${url.replace(/^\/|\/$/g, "")}`;
   }
 }
 
@@ -49,10 +59,12 @@ function LivePreview({ url, duration = 20 }: { url: string; duration?: number })
 function TemplateCard({
   item,
   lang,
+  index,
   onOpen,
 }: {
   item: TemplateItem;
   lang: Lang;
+  index: number;
   onOpen: (item: TemplateItem) => void;
 }) {
   const t = SITE_TEXTS[lang];
@@ -123,6 +135,12 @@ function TemplateCard({
           <span className="glass-strong absolute start-3 top-3 z-10 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-electric">
             {item.name.en}
           </span>
+          <span
+            aria-hidden
+            className="absolute end-3 top-3 z-10 text-[11px] font-semibold tabular-nums tracking-[0.2em] text-white/60 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
           <AnimatePresence>
             {live && (
               <motion.span
@@ -145,6 +163,9 @@ function TemplateCard({
           <h3 className="bolt-text text-lg font-bold tracking-tight text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
             {item.title[lang] || item.title.en}
           </h3>
+          <p dir="ltr" className="mt-1 text-start text-[11px] tabular-nums tracking-wide text-slate-500">
+            {displayUrl(item.url)}
+          </p>
           <motion.div
             initial={false}
             className="mt-2 flex flex-wrap gap-1.5 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:mt-3 group-hover:opacity-100"
@@ -177,24 +198,26 @@ export default function TemplatesUniverse({ lang }: { lang: Lang }) {
   return (
     <section id="templates" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-16 text-center">
-          <Reveal>
-            <h2 className="bolt-text text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
-              {t.templatesTitle}
-            </h2>
-          </Reveal>
-          <Reveal delay={80}>
-            <p className="mx-auto mt-4 max-w-xl text-base text-slate-400 sm:text-lg">
-              {t.templatesSubtitle}
-            </p>
-          </Reveal>
-        </div>
+        <SectionHeading
+          index="01"
+          eyebrow={lang === "fa" ? "آثار برگزیده" : "Selected works"}
+          title={
+            lang === "fa" ? (
+              "قالب‌های وب‌سایت"
+            ) : (
+              <>
+                Selected <span className="serif-accent">works</span>
+              </>
+            )
+          }
+          subtitle={t.templatesSubtitle}
+        />
 
         {/* clean gallery order — every card identical, evenly spaced */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TEMPLATES.map((item, i) => (
             <Reveal key={item.id} delay={(i % 3) * 90} className="h-full">
-              <TemplateCard item={item} lang={lang} onOpen={setSelected} />
+              <TemplateCard item={item} lang={lang} index={i} onOpen={setSelected} />
             </Reveal>
           ))}
         </div>

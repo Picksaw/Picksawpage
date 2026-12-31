@@ -29,16 +29,14 @@ import {
 } from "./api/posts";
 import { type Post } from "./types";
 import { SITE_TEXTS } from "./config/siteTexts";
+import { GAME_LINK } from "./config/siteLinks";
 import { AnimatePresence, motion } from "motion/react";
 import Seo from "./components/Seo";
 import { AboutStaticText } from "./components/AboutSection";
 
-// ============================================================
-// GAME LINK
-// Change this URL whenever your StormBlade game URL changes.
-// Then rebuild/redeploy the website.
-// ============================================================
-export const GAME_LINK = "https://stormblade.picksaw.ir";
+// GAME_LINK lives in config/siteLinks (single source of truth);
+// re-exported here for existing importers.
+export { GAME_LINK };
 
 /** Reset scroll to the top whenever the route changes — without this,
  *  leaving a deeply scrolled journey (e.g. /about frame 5) for Home
